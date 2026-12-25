@@ -2073,3 +2073,47 @@ label {
     display: none;
   }
 }
+
+/* ─── Version du jeu et mode ?debug=1 ─── */
+#version {
+  padding: 0 0 0.4rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+#app:has(.combat) + #version {
+  display: none;
+}
+#debug {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 4px);
+  left: 4px;
+  z-index: 100;
+  max-width: calc(100vw - 8px);
+  max-height: 50vh;
+  overflow: auto;
+  padding: 6px;
+  background: #000c;
+  color: #fff;
+  font: 12px/1.3 monospace;
+}
+/* Le bas de page reste atteignable sous le panneau (bouton « Fin du tour »). */
+body:has(#debug) {
+  padding-bottom: 140px;
+}
+#debug pre {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#debug button {
+  min-height: 44px;
+  padding: 0 12px;
+  color: #000;
+}
+#debug textarea:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin-top: 6px;
+}
