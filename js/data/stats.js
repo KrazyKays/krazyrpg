@@ -59,8 +59,7 @@
     if (!d) return '';
     return `${v > 0 ? '+' : ''}${v}${d.p ? ' %' : ''} ${d.n}`;
   };
-  K.statLines = (obj) =>
-    K.STAT_KEYS.filter((k) => obj[k]).map((k) => ({ k, v: obj[k], txt: K.fmtStat(k, obj[k]) }));
+  K.statLines = (obj) => K.STAT_KEYS.filter((k) => obj[k]).map((k) => ({ k, v: obj[k], txt: K.fmtStat(k, obj[k]) }));
 
   K.SLOTS = [
     { id: 'arme', type: 'arme', n: 'Arme', i: '⚔️' },

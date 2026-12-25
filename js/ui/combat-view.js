@@ -223,7 +223,8 @@
       this.renderPanels();
       this.renderSpells();
       this.renderLog();
-      document.getElementById('cbRound').textContent = cb.phase === 'placement' ? ' · placement' : ` · tour ${cb.round}`;
+      document.getElementById('cbRound').textContent =
+        cb.phase === 'placement' ? ' · placement' : ` · tour ${cb.round}`;
       const end = document.getElementById('cbEnd');
       if (cb.phase === 'placement') {
         end.textContent = '⚔️ Prêt !';
@@ -249,13 +250,16 @@
       if (cb.phase === 'placement') {
         for (let y = 0; y < cb.H; y++) for (let x = 0; x < 2; x++) if (!cb.isObst(x, y)) add(x, y, 'place');
         if (this.placeSel) add(this.placeSel.x, this.placeSel.y, 'selcell');
-        preview = this.placeSel ? `Choisis une case bleue pour ${esc(this.placeSel.name)}.` : 'Clique un de tes personnages puis une case bleue pour le déplacer. Appuie sur « Prêt ! » pour commencer.';
+        preview = this.placeSel
+          ? `Choisis une case bleue pour ${esc(this.placeSel.name)}.`
+          : 'Clique un de tes personnages puis une case bleue pour le déplacer. Appuie sur « Prêt ! » pour commencer.';
       } else if (this.canAct()) {
         const u = cb.current;
         if (this.sel != null) {
           const sp = u.spells[this.sel];
           for (let y = 0; y < cb.H; y++)
-            for (let x = 0; x < W; x++) if (cb.inRange(u, sp, x, y)) add(x, y, cb.targetOk(u, sp, x, y) ? 'rng' : 'rng dim');
+            for (let x = 0; x < W; x++)
+              if (cb.inRange(u, sp, x, y)) add(x, y, cb.targetOk(u, sp, x, y) ? 'rng' : 'rng dim');
           if (h) {
             const chk = cb.canCast(u, sp, h.x, h.y);
             if (chk.ok) {
@@ -279,7 +283,12 @@
       this.cells.forEach((el, i) => {
         const x = i % W;
         const y = Math.floor(i / W);
-        el.className = 'cell' + ((x + y) % 2 ? ' alt' : '') + (cb.isObst(x, y) ? ' obst' : '') + (marks.get(i) || '') + (el.classList.contains('flash') ? ' flash' : '');
+        el.className =
+          'cell' +
+          ((x + y) % 2 ? ' alt' : '') +
+          (cb.isObst(x, y) ? ' obst' : '') +
+          (marks.get(i) || '') +
+          (el.classList.contains('flash') ? ' flash' : '');
       });
       document.getElementById('cbPreview').innerHTML = preview;
     },
@@ -287,7 +296,10 @@
     spellPreview(u, sp, tx, ty) {
       const cb = this.cb;
       const melee = Math.abs(tx - u.x) + Math.abs(ty - u.y) <= 1;
-      const inZone = cb.zoneCells(sp.zone, u, tx, ty).map(([x, y]) => cb.unitAt(x, y)).filter(Boolean);
+      const inZone = cb
+        .zoneCells(sp.zone, u, tx, ty)
+        .map(([x, y]) => cb.unitAt(x, y))
+        .filter(Boolean);
       const crit = K.critChance(u, sp);
       const lines = [];
       for (const t of inZone) {
@@ -300,8 +312,13 @@
             const hi = K.dmgValue(u, t, fx, fx.max, false, melee);
             const chi = K.dmgValue(u, t, fx, K.critRoll(fx.max), true, melee);
             maxDmg += chi;
-            parts.push(`<span class="el-${fx.el}">${K.ELEMENTS[fx.el].i} ${lo}–${hi}</span> <span class="muted">(crit ${K.dmgValue(u, t, fx, K.critRoll(fx.min), true, melee)}–${chi})</span>`);
-          } else if (fx.t === 'heal') parts.push(`<span class="heal">✚ ${K.healValue(u, fx, fx.min, false)}–${K.healValue(u, fx, fx.max, false)}</span>`);
+            parts.push(
+              `<span class="el-${fx.el}">${K.ELEMENTS[fx.el].i} ${lo}–${hi}</span> <span class="muted">(crit ${K.dmgValue(u, t, fx, K.critRoll(fx.min), true, melee)}–${chi})</span>`,
+            );
+          } else if (fx.t === 'heal')
+            parts.push(
+              `<span class="heal">✚ ${K.healValue(u, fx, fx.min, false)}–${K.healValue(u, fx, fx.max, false)}</span>`,
+            );
           else if (fx.t === 'dot') {
             const v = K.dotValues(u, fx);
             parts.push(`☠️ ${v.min}–${v.max} × ${fx.dur}`);
@@ -309,10 +326,14 @@
         }
         if (parts.length) {
           const kill = maxDmg && maxDmg >= t.pv + t.shield && t.kind !== 'dummy';
-          lines.push(`<span class="pv-t ${t.side}">${t.i} ${esc(t.name)}</span> ${parts.join(' · ')}${kill ? ' <span class="kill">☠ létal</span>' : ''}`);
+          lines.push(
+            `<span class="pv-t ${t.side}">${t.i} ${esc(t.name)}</span> ${parts.join(' · ')}${kill ? ' <span class="kill">☠ létal</span>' : ''}`,
+          );
         }
       }
-      const self = sp.fx.filter((f) => f.t === 'dash' || f.t === 'tp' || f.t === 'swap' || f.on === 'self').map((f) => UI.fxText(f, null));
+      const self = sp.fx
+        .filter((f) => f.t === 'dash' || f.t === 'tp' || f.t === 'swap' || f.on === 'self')
+        .map((f) => UI.fxText(f, null));
       return `${sp.i} <b>${esc(sp.n)}</b> <span class="muted">· ${crit} % crit</span>${self.length ? ' · ' + self.join(' · ') : ''}<br>${lines.join('<br>') || '<span class="muted">Aucune cible touchée</span>'}`;
     },
 
@@ -345,15 +366,23 @@
       if (cb.phase === 'placement' && this._tlOrder) return;
       if (cb.phase === 'placement') this._tlOrder = order;
       document.getElementById('cbTimeline').innerHTML = (cb.phase === 'placement' ? this._tlOrder : order)
-        .map((u) => `<div class="tl ${u.side} ${cb.current === u ? 'cur' : ''} ${u.dead ? 'dead' : ''}" data-tip="unit|${u.uid}"><span>${u.i}</span><i style="width:${Math.round((100 * u.pv) / u.pvMax)}%"></i></div>`)
+        .map(
+          (u) =>
+            `<div class="tl ${u.side} ${cb.current === u ? 'cur' : ''} ${u.dead ? 'dead' : ''}" data-tip="unit|${u.uid}"><span>${u.i}</span><i style="width:${Math.round((100 * u.pv) / u.pvMax)}%"></i></div>`,
+        )
         .join('');
     },
 
     unitCard(u, active) {
       if (!u) return '';
       const pct = Math.round((100 * u.pv) / u.pvMax);
-      const buffs = u.buffs.map((b) => `<span class="chip ${b.val < 0 ? 'bad' : 'good'}">${b.val > 0 ? '+' : ''}${b.val} ${K.STATS[b.stat].s} <span class="muted">${esc(b.n)} · ${b.dur}</span></span>`);
-      const dots = u.dots.map((d) => `<span class="chip bad">☠️ ${d.min}–${d.max} <span class="muted">${esc(d.n)} · ${d.dur}</span></span>`);
+      const buffs = u.buffs.map(
+        (b) =>
+          `<span class="chip ${b.val < 0 ? 'bad' : 'good'}">${b.val > 0 ? '+' : ''}${b.val} ${K.STATS[b.stat].s} <span class="muted">${esc(b.n)} · ${b.dur}</span></span>`,
+      );
+      const dots = u.dots.map(
+        (d) => `<span class="chip bad">☠️ ${d.min}–${d.max} <span class="muted">${esc(d.n)} · ${d.dur}</span></span>`,
+      );
       const sh = u.shield;
       return `<div class="ucard ${u.side}">
         <div class="uc-h"><span class="uc-i">${u.i}</span><div><b>${esc(u.name)}</b> <span class="muted small">niv. ${u.lvl}</span>${u.dead ? ' <span class="neg small">vaincu</span>' : ''}</div></div>
@@ -367,16 +396,33 @@
     renderPanels() {
       const cb = this.cb;
       const cur = cb.phase === 'fight' ? cb.current : this.placeSel;
-      document.getElementById('cbActive').innerHTML = cur ? `<div class="cb-lbl">${cb.phase === 'fight' ? 'Tour actuel' : 'Sélection'}</div>` + this.unitCard(cur, cb.phase === 'fight') : '';
+      document.getElementById('cbActive').innerHTML = cur
+        ? `<div class="cb-lbl">${cb.phase === 'fight' ? 'Tour actuel' : 'Sélection'}</div>` +
+          this.unitCard(cur, cb.phase === 'fight')
+        : '';
       const h = this.hover && cb.unitAt(this.hover.x, this.hover.y);
       const ins = h || (this.inspect && !this.inspect.dead ? this.inspect : null);
-      document.getElementById('cbInspect').innerHTML = ins && ins !== cur ? `<div class="cb-lbl">Cible</div>` + this.unitCard(ins, false) : cb.training ? this.trainingStats() : '';
+      document.getElementById('cbInspect').innerHTML =
+        ins && ins !== cur
+          ? `<div class="cb-lbl">Cible</div>` + this.unitCard(ins, false)
+          : cb.training
+            ? this.trainingStats()
+            : '';
     },
 
     trainingStats() {
       const cb = this.cb;
       const r = Math.max(1, cb.round);
-      return `<div class="cb-lbl">Dommages infligés</div>` + cb.units.filter((u) => u.side === 'ally').map((u) => `<div class="srow"><span>${u.i} ${esc(u.name)}</span><b>${u.dealt}</b> <span class="muted small">${Math.round(u.dealt / r)}/tour</span></div>`).join('');
+      return (
+        `<div class="cb-lbl">Dommages infligés</div>` +
+        cb.units
+          .filter((u) => u.side === 'ally')
+          .map(
+            (u) =>
+              `<div class="srow"><span>${u.i} ${esc(u.name)}</span><b>${u.dealt}</b> <span class="muted small">${Math.round(u.dealt / r)}/tour</span></div>`,
+          )
+          .join('')
+      );
     },
 
     renderSpells() {
@@ -400,7 +446,10 @@
       const n = this.cb.logs.length;
       if (el.dataset.n == n) return;
       el.dataset.n = n;
-      el.innerHTML = this.cb.logs.slice(-40).map((l) => `<div>${l}</div>`).join('');
+      el.innerHTML = this.cb.logs
+        .slice(-40)
+        .map((l) => `<div>${l}</div>`)
+        .join('');
       el.scrollTop = el.scrollHeight;
     },
 

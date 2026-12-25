@@ -73,7 +73,10 @@
     const d = K.STATS[k];
     return `<div class="sline ${v < 0 ? 'neg' : ''}"><span class="si">${d.i}</span><span>${v > 0 ? '+' : ''}${v}${d.p ? ' %' : ''} ${d.n}</span>${extra}</div>`;
   };
-  UI.statsBlock = (obj) => K.statLines(obj).map((l) => UI.statLine(l.k, l.v)).join('');
+  UI.statsBlock = (obj) =>
+    K.statLines(obj)
+      .map((l) => UI.statLine(l.k, l.v))
+      .join('');
 
   // Pseudo-unité pour calculer les dommages d'un sort depuis l'écran de build.
   UI.fakeUnit = (full, c) => new K.Unit({ s: full.s, pvMax: full.pvMax, pv: full.pvMax, lvl: c.lvl, side: 'ally' });
@@ -94,7 +97,9 @@
         return `<span class="el-${fx.el}">${el.i} ${range(fx.min, fx.max)} dommages ${el.n}</span>${calc}${fx.vol ? ` <span class="muted">· vole ${Math.round(fx.vol * 100)} %</span>` : ''}`;
       }
       case 'heal': {
-        const calc = u ? ` <span class="calc">→ <b>${range(K.healValue(u, fx, fx.min, false), K.healValue(u, fx, fx.max, false))}</b></span>` : '';
+        const calc = u
+          ? ` <span class="calc">→ <b>${range(K.healValue(u, fx, fx.min, false), K.healValue(u, fx, fx.max, false))}</b></span>`
+          : '';
         return `<span class="heal">✚ Soigne ${range(fx.min, fx.max)}</span>${calc}`;
       }
       case 'dot': {
@@ -123,8 +128,11 @@
   };
 
   UI.spellMeta = (sp, u) => {
-    const r = u ? { min: sp.po[0], max: Math.max(sp.po[0], sp.po[1] + (sp.mod ? u.stat('po') : 0)) } : { min: sp.po[0], max: sp.po[1] };
-    const po = sp.tgt === 'self' ? 'Sur soi' : `${r.min === r.max ? r.min : r.min + '–' + r.max} PO${sp.mod ? '' : ' fixe'}`;
+    const r = u
+      ? { min: sp.po[0], max: Math.max(sp.po[0], sp.po[1] + (sp.mod ? u.stat('po') : 0)) }
+      : { min: sp.po[0], max: sp.po[1] };
+    const po =
+      sp.tgt === 'self' ? 'Sur soi' : `${r.min === r.max ? r.min : r.min + '–' + r.max} PO${sp.mod ? '' : ' fixe'}`;
     const bits = [`<b class="pa">${sp.pa} PA</b>`, po];
     if (sp.line) bits.push('En ligne');
     if (sp.ldv === false) bits.push('Sans ligne de vue');
@@ -156,7 +164,8 @@
     </div>`;
 
   // ─── Objets ───
-  UI.itemName = (base) => `<span class="iname ${base.relic ? 'relic' : base.set ? 'setitem' : ''}">${esc(base.n)}</span>`;
+  UI.itemName = (base) =>
+    `<span class="iname ${base.relic ? 'relic' : base.set ? 'setitem' : ''}">${esc(base.n)}</span>`;
 
   UI.itemHTML = (inst, base, opts = {}) => {
     base = base || K.ITEMS[inst.id];
@@ -169,8 +178,13 @@
         return `<div class="sline"><span class="si">${K.STATS[k].i}</span><span>${a === b ? a : `${a} à ${b}`}${K.STATS[k].p ? ' %' : ''} ${K.STATS[k].n}</span></div>`;
       })
       .join('');
-    const exo = inst && inst.exo ? `<div class="sline exo"><span class="si">✦</span><span>+1 ${K.STATS[inst.exo].n} (exotique)</span></div>` : '';
-    const weapon = base.w ? `<div class="i-weapon"><div class="muted small">Attaque de l'arme</div>${UI.spellCard(Object.assign({}, base.w, { n: base.n, i: base.i, desc: '' }), opts.unit)}</div>` : '';
+    const exo =
+      inst && inst.exo
+        ? `<div class="sline exo"><span class="si">✦</span><span>+1 ${K.STATS[inst.exo].n} (exotique)</span></div>`
+        : '';
+    const weapon = base.w
+      ? `<div class="i-weapon"><div class="muted small">Attaque de l'arme</div>${UI.spellCard(Object.assign({}, base.w, { n: base.n, i: base.i, desc: '' }), opts.unit)}</div>`
+      : '';
     const owner = inst && K.ownerOf(inst.uid);
     let setHtml = '';
     if (set) {
@@ -178,7 +192,10 @@
       const n = have ? have.count : 0;
       setHtml = `<div class="i-set"><div><b>${esc(set.n)}</b> <span class="muted">(${set.pieces.length} pièces${opts.char ? `, ${n} portée${n > 1 ? 's' : ''}` : ''})</span></div>
         ${K.setTiers(set)
-          .map((t) => `<div class="tier ${n >= t ? 'on' : ''}"><span class="tn">${t}</span>${setBonusText(set.bonus[t])}</div>`)
+          .map(
+            (t) =>
+              `<div class="tier ${n >= t ? 'on' : ''}"><span class="tn">${t}</span>${setBonusText(set.bonus[t])}</div>`,
+          )
           .join('')}</div>`;
     }
     return `<div class="item-card">
@@ -211,12 +228,19 @@
     const setsA = new Map(a.sets.map((s) => [s.set.id, s.cur ? s.cur.tier : 0]));
     const setsB = new Map(b.sets.map((s) => [s.set.id, s.cur ? s.cur.tier : 0]));
     const setNotes = [];
-    for (const [id, t] of setsB) if (t > (setsA.get(id) || 0)) setNotes.push(`<div class="up small">▲ ${esc(K.SETS[id].n)} : palier ${t} atteint</div>`);
-    for (const [id, t] of setsA) if ((setsB.get(id) || 0) < t) setNotes.push(`<div class="down small">▼ ${esc(K.SETS[id].n)} : palier ${t} perdu</div>`);
+    for (const [id, t] of setsB)
+      if (t > (setsA.get(id) || 0))
+        setNotes.push(`<div class="up small">▲ ${esc(K.SETS[id].n)} : palier ${t} atteint</div>`);
+    for (const [id, t] of setsA)
+      if ((setsB.get(id) || 0) < t)
+        setNotes.push(`<div class="down small">▼ ${esc(K.SETS[id].n)} : palier ${t} perdu</div>`);
     if (!rows.length && !setNotes.length) return '<div class="muted small">Aucun changement</div>';
     return (
       rows
-        .map((r) => `<div class="dline ${r.d > 0 ? 'up' : 'down'}"><span class="si">${r.i}</span>${r.d > 0 ? '+' : ''}${r.d}${r.p ? ' %' : ''} ${r.n}</div>`)
+        .map(
+          (r) =>
+            `<div class="dline ${r.d > 0 ? 'up' : 'down'}"><span class="si">${r.i}</span>${r.d > 0 ? '+' : ''}${r.d}${r.p ? ' %' : ''} ${r.n}</div>`,
+        )
         .join('') + setNotes.join('')
     );
   };
@@ -231,7 +255,9 @@
   UI.tips.base = (id) => {
     const b = K.ITEMS[id];
     if (!b) return '';
-    const src = (K.SOURCES[id] || []).map((s) => `${K.MONSTERS[s.mob].i} ${esc(K.MONSTERS[s.mob].n)} (${s.p} %)`).join(', ');
+    const src = (K.SOURCES[id] || [])
+      .map((s) => `${K.MONSTERS[s.mob].i} ${esc(K.MONSTERS[s.mob].n)} (${s.p} %)`)
+      .join(', ');
     return UI.itemHTML(null, b) + (src ? `<div class="tip-src small">Butin : ${src}</div>` : '');
   };
   UI.tips.set = (id) => {
@@ -239,7 +265,9 @@
     if (!set) return '';
     return `<div class="item-card"><b>${esc(set.n)}</b> <span class="muted small">niveau ${set.lvl}</span>
       <div class="small muted">${set.pieces.map((p) => esc(K.ITEMS[p].n)).join(' · ')}</div>
-      <div class="i-set">${K.setTiers(set).map((t) => `<div class="tier"><span class="tn">${t}</span>${setBonusText(set.bonus[t])}</div>`).join('')}</div></div>`;
+      <div class="i-set">${K.setTiers(set)
+        .map((t) => `<div class="tier"><span class="tn">${t}</span>${setBonusText(set.bonus[t])}</div>`)
+        .join('')}</div></div>`;
   };
   UI.tips.stat = (k) => {
     const d = K.STATS[k];

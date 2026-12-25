@@ -45,6 +45,12 @@
 
   K.zoneLabel = (zone) => {
     const [type, n] = zone;
-    return { single: 'Monocible', circle: `Cercle de rayon ${n}`, cross: `Croix de taille ${n}`, line: `Ligne de ${n} cases`, perp: `Ligne perpendiculaire de ${2 * n + 1} cases` }[type];
+    return {
+      single: 'Monocible',
+      circle: `Cercle de rayon ${n}`,
+      cross: `Croix de taille ${n}`,
+      line: `Ligne de ${n} cases`,
+      perp: `Ligne perpendiculaire de ${2 * n + 1} cases`,
+    }[type];
   };
 })(window.K);
