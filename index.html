@@ -1,32 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KRAZY RPG</title>
-  <meta name="description" content="RPG tactique au tour par tour : montez vos builds avec des panoplies et des synergies, puis mettez-les à l'épreuve sur la grille.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <div id="app"></div>
-  <div id="modal" hidden></div>
-  <div id="tip" hidden></div>
-  <div id="toasts" aria-live="polite"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KRAZY RPG</title>
+    <meta
+      name="description"
+      content="RPG tactique au tour par tour : montez vos builds avec des panoplies et des synergies, puis mettez-les à l'épreuve sur la grille."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <footer id="version">version dev</footer>
+    <div id="modal" hidden></div>
+    <div id="tip" hidden></div>
+    <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/core/util.js"></script>
-  <script src="js/data/stats.js"></script>
-  <script src="js/data/classes.js"></script>
-  <script src="js/data/items.js"></script>
-  <script src="js/data/monsters.js"></script>
-  <script src="js/core/character.js"></script>
-  <script src="js/core/state.js"></script>
-  <script src="js/combat/grid.js"></script>
-  <script src="js/combat/engine.js"></script>
-  <script src="js/combat/ai.js"></script>
-  <script src="js/ui/common.js"></script>
-  <script src="js/ui/screens.js"></script>
-  <script src="js/ui/combat-view.js"></script>
-  <script src="js/main.js"></script>
-</body>
+    <script src="js/core/util.js"></script>
+    <script src="js/core/rapport.js"></script>
+    <script src="js/debug.js"></script>
+    <script src="js/data/stats.js"></script>
+    <script src="js/data/classes.js"></script>
+    <script src="js/data/items.js"></script>
+    <script src="js/data/monsters.js"></script>
+    <script src="js/core/character.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/combat/grid.js"></script>
+    <script src="js/combat/engine.js"></script>
+    <script src="js/combat/ai.js"></script>
+    <script src="js/ui/common.js"></script>
+    <script src="js/ui/screens.js"></script>
+    <script src="js/ui/combat-view.js"></script>
+    <script src="js/main.js"></script>
+  </body>
 </html>

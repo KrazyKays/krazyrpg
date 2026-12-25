@@ -1,7 +1,9 @@
 # KRAZY RPG
 
 RPG tactique au tour par tour, jouable dans le navigateur et hébergé sur GitHub Pages.
-Aucune dépendance, aucune étape de build : du HTML, du CSS et du JavaScript.
+Aucune dépendance à l'exécution : du HTML, du CSS et du JavaScript. Les outils npm ne servent qu'à vérifier et publier le jeu.
+
+Méthode de travail et règles pour les agents : [AGENTS.md](AGENTS.md). Game design : [docs/GDD.md](docs/GDD.md).
 
 ## Le principe
 
@@ -31,11 +33,13 @@ Le mode **Auto** laisse l'IA jouer tes personnages (pratique pour farmer), et la
 
 Ouvrir `index.html` dans un navigateur. La partie est sauvegardée dans le navigateur (export / import possibles depuis l'écran Équipe).
 
+Pour les vérifications (`npm ci`, puis `npm run lint`, `npm test`, `npm run build`, `npm run e2e`), voir AGENTS.md §4.
+
 ## Publier sur GitHub Pages
 
-1. Pousser la branche `main` sur GitHub.
-2. Dans le dépôt : **Settings → Pages → Build and deployment**, choisir la source **GitHub Actions** (une seule fois).
-3. Le workflow `.github/workflows/pages.yml` déploie le site à chaque push sur `main`. Le jeu est en ligne à l'adresse `https://<utilisateur>.github.io/krazyrpg/`.
+Le workflow `.github/workflows/deploy.yml` vérifie chaque pull request (lint, tests, build, e2e), puis vérifie et déploie à chaque merge sur `main`. Le jeu est en ligne à l'adresse <https://krazykays.github.io/krazyrpg/>. Source réglée une fois pour toutes dans **Settings → Pages** : **GitHub Actions**.
+
+La version (hash du commit) s'affiche en bas de page. Ajouter `?debug=1` à l'adresse affiche les FPS, les erreurs et un bouton « Copier le rapport ».
 
 ## Organisation du code
 
@@ -44,6 +48,7 @@ Scripts classiques partageant l'espace de noms global `K` (le jeu fonctionne don
 | Fichier | Rôle |
 |---|---|
 | `js/core/util.js` | Outils (aléatoire, échappement HTML…) |
+| `js/core/rapport.js` | Texte du rapport `?debug=1` |
 | `js/data/stats.js` | Caractéristiques, éléments, emplacements |
 | `js/data/classes.js` | Classes et sorts |
 | `js/data/items.js` | Panoplies, objets, reliques |
@@ -56,6 +61,7 @@ Scripts classiques partageant l'espace de noms global `K` (le jeu fonctionne don
 | `js/ui/common.js` | Infobulles, fenêtres, fiches d'objets et de sorts |
 | `js/ui/screens.js` | Écrans Équipe, Build, Donjons, Forge, Codex |
 | `js/ui/combat-view.js` | Affichage et contrôle du combat |
+| `js/debug.js` | Mode `?debug=1` |
 | `js/main.js` | Démarrage |
 
 Pour ajouter du contenu, il suffit en général de compléter les fichiers de `js/data/` : une panoplie se déclare en quelques lignes avec ses fourchettes de jets et ses paliers de bonus, et les tables de butin sont générées automatiquement à partir des donjons.

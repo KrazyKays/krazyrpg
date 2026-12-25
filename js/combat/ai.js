@@ -123,8 +123,18 @@
       let best = null;
       if (u.ai === 'melee') {
         const adj = [];
-        for (const f of foes) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) adj.push({ x: f.x + dx, y: f.y + dy });
-        const wm = cb.walkMap(adj.filter((c) => cb.inside(c.x, c.y) && !cb.isObst(c.x, c.y)), u);
+        for (const f of foes)
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ])
+            adj.push({ x: f.x + dx, y: f.y + dy });
+        const wm = cb.walkMap(
+          adj.filter((c) => cb.inside(c.x, c.y) && !cb.isObst(c.x, c.y)),
+          u,
+        );
         for (const c of cells) {
           const d = wm.has(cb.key(c.x, c.y)) ? wm.get(cb.key(c.x, c.y)) : 99;
           const sc = -d * 10 - c.d * 0.1;

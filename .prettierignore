@@ -1,0 +1,8 @@
+dist/
+test-results/
+playwright-report/
+coverage/
+package-lock.json
+.claude/
+docs/
+*.md

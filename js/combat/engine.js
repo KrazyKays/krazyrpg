@@ -9,7 +9,9 @@
   K.dmgValue = (src, tgt, fx, roll, crit, melee) => {
     const elStat = src.stat(K.ELEMENTS[fx.el].stat) + src.stat('pui');
     let v = Math.floor((roll * Math.max(0, 100 + elStat)) / 100) + src.stat('do') + (crit ? src.stat('doCrit') : 0);
-    v = Math.floor((v * Math.max(0, 100 + (melee ? src.stat('pctMelee') : src.stat('pctDist')) + src.stat('pctDmg'))) / 100);
+    v = Math.floor(
+      (v * Math.max(0, 100 + (melee ? src.stat('pctMelee') : src.stat('pctDist')) + src.stat('pctDmg'))) / 100,
+    );
     if (tgt) v = Math.floor((v * (100 - tgt.res(fx.el))) / 100);
     return Math.max(0, v);
   };
@@ -188,7 +190,12 @@
       const q = [freeCells[0]];
       while (q.length) {
         const [x, y] = q.shift();
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
           const nx = x + dx;
           const ny = y + dy;
           const k = this.key(nx, ny);
@@ -209,16 +216,24 @@
           u.y = rows[i % rows.length];
         });
       };
-      place(this.units.filter((u) => u.side === 'ally'), this.allyCells, 1);
-      place(this.units.filter((u) => u.side === 'enemy'), this.enemyCells, W - 2);
+      place(
+        this.units.filter((u) => u.side === 'ally'),
+        this.allyCells,
+        1,
+      );
+      place(
+        this.units.filter((u) => u.side === 'enemy'),
+        this.enemyCells,
+        W - 2,
+      );
     }
 
-    isAllyCell(x, y) {
+    isAllyCell(x) {
       return x <= 1;
     }
 
     placeAlly(u, x, y) {
-      if (this.phase !== 'placement' || u.side !== 'ally' || !this.isAllyCell(x, y) || this.isObst(x, y)) return;
+      if (this.phase !== 'placement' || u.side !== 'ally' || !this.isAllyCell(x) || this.isObst(x, y)) return;
       const other = this.unitAt(x, y);
       if (other && other.side !== 'ally') return;
       if (other) {
@@ -272,7 +287,12 @@
       while (q.length) {
         const c = q.shift();
         if (c.d >= u.pm) continue;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
           const nx = c.x + dx;
           const ny = c.y + dy;
           const k = this.key(nx, ny);
@@ -305,7 +325,12 @@
       while (q.length) {
         const c = q.shift();
         const d = dist.get(this.key(c.x, c.y));
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
           const nx = c.x + dx;
           const ny = c.y + dy;
           const k = this.key(nx, ny);
@@ -404,7 +429,9 @@
       const melee = Math.abs(tx - u.x) + Math.abs(ty - u.y) <= 1;
       const cells = this.zoneCells(sp.zone, u, tx, ty);
       const inZone = cells.map(([x, y]) => this.unitAt(x, y)).filter(Boolean);
-      this.log(`${this.tag(u)} lance <b>${K.esc(sp.n)}</b>${crit ? ' — <span class="crit">coup critique !</span>' : ''}`);
+      this.log(
+        `${this.tag(u)} lance <b>${K.esc(sp.n)}</b>${crit ? ' — <span class="crit">coup critique !</span>' : ''}`,
+      );
       this.emit({ type: 'cast', unit: u, spell: sp, x: tx, y: ty, cells, crit });
       await K.sleep(this.speed(260));
 
@@ -449,7 +476,8 @@
           const vol = (fx.vol || 0) + u.stat('volVie') / 100;
           if (vol > 0 && done > 0 && !u.dead) this.heal(u, u, Math.floor(done * vol));
           const rv = t.stat('renvoi');
-          if (rv > 0 && done > 0 && t !== u && !u.dead) this.damage(t, u, Math.min(rv, done), { el: fx.el, reflect: true });
+          if (rv > 0 && done > 0 && t !== u && !u.dead)
+            this.damage(t, u, Math.min(rv, done), { el: fx.el, reflect: true });
           break;
         }
         case 'heal':
@@ -469,7 +497,8 @@
         }
         case 'buff': {
           t.buffs.push({ stat: fx.stat, val: fx.val, dur: fx.dur, n: sp.n, id: sp.id });
-          if (t === this.current && (fx.stat === 'pa' || fx.stat === 'pm')) t[fx.stat] = Math.max(0, t[fx.stat] + fx.val);
+          if (t === this.current && (fx.stat === 'pa' || fx.stat === 'pm'))
+            t[fx.stat] = Math.max(0, t[fx.stat] + fx.val);
           this.fx(t, `${fx.val > 0 ? '+' : ''}${fx.val} ${K.STATS[fx.stat].s}`, fx.val > 0 ? 'buff' : 'debuff');
           break;
         }
@@ -549,7 +578,11 @@
       t.shields = t.shields.filter((s) => s.amt > 0);
       t.pv = Math.max(0, t.pv - rest);
       if (src && src.side !== t.side) src.dealt += amount;
-      const cls = opts.push ? 'dmg push' : opts.reflect ? 'dmg reflect' : `dmg el-${opts.el || 'none'}${opts.crit ? ' crit' : ''}`;
+      const cls = opts.push
+        ? 'dmg push'
+        : opts.reflect
+          ? 'dmg reflect'
+          : `dmg el-${opts.el || 'none'}${opts.crit ? ' crit' : ''}`;
       if (rest || !absorbed) this.fx(t, `-${rest}${opts.crit ? '!' : ''}`, cls);
       if (absorbed) this.fx(t, `🛡️-${absorbed}`, 'shield');
       const how = opts.push ? ' (poussée)' : opts.reflect ? ' (renvoi)' : opts.dot ? ' (poison)' : '';
@@ -677,8 +710,8 @@
 
     checkEnd() {
       if (this.over) return true;
-      if (!this.alive('ally').length) return this.end('lose'), true;
-      if (!this.alive('enemy').length) return this.end('win'), true;
+      if (!this.alive('ally').length) return (this.end('lose'), true);
+      if (!this.alive('enemy').length) return (this.end('win'), true);
       return false;
     }
 

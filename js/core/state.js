@@ -8,7 +8,7 @@
     let st = null;
     try {
       st = JSON.parse(localStorage.getItem(KEY));
-    } catch (e) {
+    } catch {
       st = null;
     }
     if (!st || st.v !== 2) st = K.newState();
@@ -26,7 +26,7 @@
   K.save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(K.state));
-    } catch (e) {
+    } catch {
       /* stockage indisponible : la partie continue sans sauvegarde */
     }
   };
@@ -67,7 +67,7 @@
     const ks = Object.keys(base.stats).filter((k) => base.stats[k][1] > base.stats[k][0]);
     if (!ks.length) return 100;
     return Math.round(
-      (100 * K.sum(ks, (k) => (inst.st[k] - base.stats[k][0]) / (base.stats[k][1] - base.stats[k][0]))) / ks.length
+      (100 * K.sum(ks, (k) => (inst.st[k] - base.stats[k][0]) / (base.stats[k][1] - base.stats[k][0]))) / ks.length,
     );
   };
 
@@ -132,7 +132,9 @@
     for (const list of Object.values(groups)) {
       if (list.length < 2) continue;
       const keep = new Set(list.filter((i) => K.ownerOf(i.uid)).map((i) => i.uid));
-      const free = list.filter((i) => !keep.has(i.uid)).sort((a, b) => (b.exo ? 1 : 0) - (a.exo ? 1 : 0) || K.jet(b) - K.jet(a));
+      const free = list
+        .filter((i) => !keep.has(i.uid))
+        .sort((a, b) => (b.exo ? 1 : 0) - (a.exo ? 1 : 0) || K.jet(b) - K.jet(a));
       if (!keep.size) free.shift();
       for (const i of free) {
         gain += K.recycle(i.uid);
@@ -188,9 +190,16 @@
   K.grantRewards = (cb) => {
     const st = K.state;
     const mobs = cb.units.filter((u) => u.side === 'enemy');
-    const chars = cb.units.filter((u) => u.side === 'ally').map((u) => K.charById(u.ref)).filter(Boolean);
+    const chars = cb.units
+      .filter((u) => u.side === 'ally')
+      .map((u) => K.charById(u.ref))
+      .filter(Boolean);
     const baseXp = K.sum(mobs, (m) => K.mobXp(K.MONSTERS[m.ref], m.lvl));
-    const ppAvg = K.sum(cb.units.filter((u) => u.side === 'ally'), (u) => u.s.pp) / Math.max(1, chars.length);
+    const ppAvg =
+      K.sum(
+        cb.units.filter((u) => u.side === 'ally'),
+        (u) => u.s.pp,
+      ) / Math.max(1, chars.length);
     const res = { xp: [], drops: [], eclats: 0 };
     for (const c of chars) {
       const u = cb.units.find((x) => x.ref === c.id);
@@ -212,7 +221,8 @@
     if (cb.room + 1 > prog) {
       st.prog[cb.zone.id] = cb.room + 1;
       res.firstClear = true;
-      if (cb.room === cb.zone.rooms.length - 1 && cb.zone.idx < K.ZONES.length - 1) res.unlock = K.ZONES[cb.zone.idx + 1];
+      if (cb.room === cb.zone.rooms.length - 1 && cb.zone.idx < K.ZONES.length - 1)
+        res.unlock = K.ZONES[cb.zone.idx + 1];
     }
     K.save();
     return res;

@@ -101,12 +101,46 @@
 
   // ─── Synergies d'équipe ───
   K.SYNERGIES = [
-    { id: 'terre', n: 'Résonance tellurique', i: '⛰️', el: 'terre', need: 'personnages à dominante Terre', tiers: { 2: { pvPct: 10 }, 3: { pvPct: 20, reTerre: 5, reFeu: 5, reEau: 5, reAir: 5 } } },
-    { id: 'feu', n: 'Résonance ardente', i: '🔥', el: 'feu', need: 'personnages à dominante Feu', tiers: { 2: { pui: 25 }, 3: { pui: 50, crit: 5 } } },
-    { id: 'eau', n: 'Résonance des flots', i: '💧', el: 'eau', need: 'personnages à dominante Eau', tiers: { 2: { soin: 10, pp: 30 }, 3: { soin: 20, pp: 60, volVie: 8 } } },
-    { id: 'air', n: 'Résonance céleste', i: '🌪️', el: 'air', need: 'personnages à dominante Air', tiers: { 2: { ini: 50, crit: 4 }, 3: { ini: 100, crit: 8, pm: 1 } } },
+    {
+      id: 'terre',
+      n: 'Résonance tellurique',
+      i: '⛰️',
+      el: 'terre',
+      need: 'personnages à dominante Terre',
+      tiers: { 2: { pvPct: 10 }, 3: { pvPct: 20, reTerre: 5, reFeu: 5, reEau: 5, reAir: 5 } },
+    },
+    {
+      id: 'feu',
+      n: 'Résonance ardente',
+      i: '🔥',
+      el: 'feu',
+      need: 'personnages à dominante Feu',
+      tiers: { 2: { pui: 25 }, 3: { pui: 50, crit: 5 } },
+    },
+    {
+      id: 'eau',
+      n: 'Résonance des flots',
+      i: '💧',
+      el: 'eau',
+      need: 'personnages à dominante Eau',
+      tiers: { 2: { soin: 10, pp: 30 }, 3: { soin: 20, pp: 60, volVie: 8 } },
+    },
+    {
+      id: 'air',
+      n: 'Résonance céleste',
+      i: '🌪️',
+      el: 'air',
+      need: 'personnages à dominante Air',
+      tiers: { 2: { ini: 50, crit: 4 }, 3: { ini: 100, crit: 8, pm: 1 } },
+    },
     { id: 'prisme', n: 'Prisme', i: '🌈', need: 'éléments dominants tous différents', tiers: { 3: { pctDmg: 6 } } },
-    { id: 'escouade', n: 'Escouade', i: '🎖️', need: 'classes toutes différentes', tiers: { 3: { ini: 30, reTerre: 3, reFeu: 3, reEau: 3, reAir: 3 } } },
+    {
+      id: 'escouade',
+      n: 'Escouade',
+      i: '🎖️',
+      need: 'classes toutes différentes',
+      tiers: { 3: { ini: 30, reTerre: 3, reFeu: 3, reEau: 3, reAir: 3 } },
+    },
     { id: 'fratrie', n: 'Fratrie', i: '👥', need: 'personnages de la même classe', tiers: { 3: { pui: 40 } } },
   ];
 

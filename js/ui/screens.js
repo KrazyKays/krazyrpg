@@ -45,7 +45,10 @@
         <main id="main" class="screen-${this.screen}">${Screens[this.screen]()}</main>`;
     },
   });
-  UI.tips.stat = ((orig) => (k) => (k === 'eclats' ? '<b>💠 Éclats</b><div class="small">Obtenus en combat et en recyclant des objets. Servent à la forgemagie.</div>' : orig(k)))(UI.tips.stat);
+  UI.tips.stat = ((orig) => (k) =>
+    k === 'eclats'
+      ? '<b>💠 Éclats</b><div class="small">Obtenus en combat et en recyclant des objets. Servent à la forgemagie.</div>'
+      : orig(k))(UI.tips.stat);
 
   // ─── Cartes réutilisables ───
   const charCard = (c, opts = {}) => {
@@ -106,7 +109,7 @@
         slots.push(
           c
             ? charCard(c, { team: true })
-            : `<button class="ccard empty" data-act="${st.roster.length > team.length ? 'noop' : 'recruitOpen'}">${st.roster.length > team.length ? 'Ajoute une recrue depuis la liste ci-dessous' : '+ Recruter'}</button>`
+            : `<button class="ccard empty" data-act="${st.roster.length > team.length ? 'noop' : 'recruitOpen'}">${st.roster.length > team.length ? 'Ajoute une recrue depuis la liste ci-dessous' : '+ Recruter'}</button>`,
         );
       }
       const bench = st.roster.filter((c) => !st.team.includes(c.id));
@@ -133,7 +136,8 @@
 
     build() {
       const c = App.selChar();
-      if (!c) return `<section class="panel"><p>Aucun personnage. <button class="btn sm" data-act="go" data-s="equipe">Recruter</button></p></section>`;
+      if (!c)
+        return `<section class="panel"><p>Aucun personnage. <button class="btn sm" data-act="go" data-s="equipe">Recruter</button></p></section>`;
       App.selId = c.id;
       const full = K.fullStats(c);
       const tabs = [
@@ -143,7 +147,10 @@
       ];
       return `
         <div class="char-tabs">${K.state.roster
-          .map((x) => `<button class="ctab ${x.id === c.id ? 'on' : ''}" data-act="selChar" data-id="${x.id}">${K.CLASSES[x.cls].i} ${esc(x.name)} <span class="muted">${x.lvl}</span></button>`)
+          .map(
+            (x) =>
+              `<button class="ctab ${x.id === c.id ? 'on' : ''}" data-act="selChar" data-id="${x.id}">${K.CLASSES[x.cls].i} ${esc(x.name)} <span class="muted">${x.lvl}</span></button>`,
+          )
           .join('')}</div>
         <div class="build">
           <div class="build-main">
@@ -249,7 +256,8 @@
   };
 
   // ─── Build ───
-  const sortItems = (a, b) => K.ITEMS[b.id].lvl - K.ITEMS[a.id].lvl || K.ITEMS[a.id].n.localeCompare(K.ITEMS[b.id].n) || K.jet(b) - K.jet(a);
+  const sortItems = (a, b) =>
+    K.ITEMS[b.id].lvl - K.ITEMS[a.id].lvl || K.ITEMS[a.id].n.localeCompare(K.ITEMS[b.id].n) || K.jet(b) - K.jet(a);
 
   const itemRow = (inst, c, opts = {}) => {
     const base = K.ITEMS[inst.id];
@@ -283,7 +291,7 @@
             <div class="sb-h"><b>${esc(s.set.n)}</b><span class="pieces">${'◆'.repeat(s.count)}${'◇'.repeat(s.set.pieces.length - s.count)}</span></div>
             ${s.cur ? `<div class="small">${UI.setBonusText(s.cur.bonus)}</div>` : '<div class="small muted">Aucun bonus pour l’instant</div>'}
             ${s.next ? `<div class="small next">À ${s.next.tier} pièces : ${UI.setBonusText(s.next.bonus)}</div>` : '<div class="small up">Panoplie complète !</div>'}
-          </div>`
+          </div>`,
         )
         .join('');
       const types = ['all', ...Object.keys(K.TYPES)];
@@ -361,8 +369,19 @@
     const s = full.s;
     const cls = K.CLASSES[c.cls];
     const inTeam = K.state.team.includes(c.id);
-    const row = (k, v = s[k]) => `<div class="srow" data-tip="stat|${k}"><span>${K.STATS[k].i} ${K.STATS[k].n}</span><b class="${v < 0 ? 'neg' : ''}">${v}${K.STATS[k].p ? ' %' : ''}</b></div>`;
-    const extras = ['pctMelee', 'pctDist', 'pctDmg', 'pctPoison', 'volVie', 'renvoi', 'regen', 'killPa', 'shieldStart'].filter((k) => s[k]);
+    const row = (k, v = s[k]) =>
+      `<div class="srow" data-tip="stat|${k}"><span>${K.STATS[k].i} ${K.STATS[k].n}</span><b class="${v < 0 ? 'neg' : ''}">${v}${K.STATS[k].p ? ' %' : ''}</b></div>`;
+    const extras = [
+      'pctMelee',
+      'pctDist',
+      'pctDmg',
+      'pctPoison',
+      'volVie',
+      'renvoi',
+      'regen',
+      'killPa',
+      'shieldStart',
+    ].filter((k) => s[k]);
     const xpPct = c.lvl >= K.MAX_LVL ? 100 : Math.floor((100 * c.xp) / K.xpNext(c.lvl));
     const syn = inTeam ? K.computeSynergies(K.teamChars()).list.filter((x) => x.tier) : [];
     return `
@@ -391,17 +410,24 @@
     sets() {
       const owned = new Set(K.state.inv.map((i) => i.id));
       return K.ZONES.map(
-        (z) => `<section class="panel"><div class="ph"><h2>${z.i} ${z.n}</h2><span class="muted">niv. ${z.lvl[0]}–${z.lvl[1]}</span></div>
+        (
+          z,
+        ) => `<section class="panel"><div class="ph"><h2>${z.i} ${z.n}</h2><span class="muted">niv. ${z.lvl[0]}–${z.lvl[1]}</span></div>
           <div class="codex-sets">${z.sets
             .map((sid) => {
               const set = K.SETS[sid];
               return `<div class="cset"><div class="ph"><h3>${esc(set.n)}</h3><span class="muted small">niveau ${set.lvl} · ${set.pieces.filter((p) => owned.has(p)).length}/${set.pieces.length} trouvées</span></div>
                 <div class="cset-pieces">${set.pieces
-                  .map((p) => `<span class="chip ${owned.has(p) ? 'owned' : ''}" data-tip="base|${p}">${K.ITEMS[p].i} ${esc(K.ITEMS[p].n)}</span>`)
+                  .map(
+                    (p) =>
+                      `<span class="chip ${owned.has(p) ? 'owned' : ''}" data-tip="base|${p}">${K.ITEMS[p].i} ${esc(K.ITEMS[p].n)}</span>`,
+                  )
                   .join('')}</div>
-                <div class="i-set">${K.setTiers(set).map((t) => `<div class="tier"><span class="tn">${t}</span>${UI.setBonusText(set.bonus[t])}</div>`).join('')}</div></div>`;
+                <div class="i-set">${K.setTiers(set)
+                  .map((t) => `<div class="tier"><span class="tn">${t}</span>${UI.setBonusText(set.bonus[t])}</div>`)
+                  .join('')}</div></div>`;
             })
-            .join('')}</div></section>`
+            .join('')}</div></section>`,
       ).join('');
     },
     relics() {
@@ -409,15 +435,20 @@
       return `<section class="panel"><p class="muted">Les reliques ont des jets fixes. Elles ne tombent que sur les boss (8 %, modifié par la prospection). Deux emplacements, deux reliques différentes.</p>
         <div class="relics">${Object.values(K.ITEMS)
           .filter((b) => b.relic)
-          .map((b) => `<div class="relic-card ${owned.has(b.id) ? 'owned' : ''}">${UI.itemHTML(null, b)}<div class="small muted">Boss de : ${K.ZONE[b.zone].n}</div></div>`)
+          .map(
+            (b) =>
+              `<div class="relic-card ${owned.has(b.id) ? 'owned' : ''}">${UI.itemHTML(null, b)}<div class="small muted">Boss de : ${K.ZONE[b.zone].n}</div></div>`,
+          )
           .join('')}</div></section>`;
     },
     classes() {
       return Object.values(K.CLASSES)
         .map(
-          (cls) => `<section class="panel"><div class="ph"><h2>${cls.i} ${cls.n}</h2><span class="muted">${cls.role}</span></div>
+          (
+            cls,
+          ) => `<section class="panel"><div class="ph"><h2>${cls.i} ${cls.n}</h2><span class="muted">${cls.role}</span></div>
           <p>${cls.desc}</p><p class="small"><b>Passif — ${cls.passive.n} :</b> ${cls.passive.d}</p>
-          <div class="spell-grid">${cls.spells.map((s) => UI.spellCard(s, null)).join('')}</div></section>`
+          <div class="spell-grid">${cls.spells.map((s) => UI.spellCard(s, null)).join('')}</div></section>`,
         )
         .join('');
     },
@@ -431,7 +462,7 @@
                 <div class="small">${resLine(m.res)}</div>
                 <div class="small muted">${(K.DROPS[id] || []).length} objets possibles</div></div></div>`;
             })
-            .join('')}</div></section>`
+            .join('')}</div></section>`,
       ).join('');
     },
     regles() {
@@ -466,7 +497,9 @@
     if (!m) return '';
     lvl = Number(lvl);
     const u = K.makeMobUnit(id, lvl);
-    const drops = (K.DROPS[id] || []).map((d) => `${K.ITEMS[d.id].i} ${esc(K.ITEMS[d.id].n)} <span class="muted">${d.p} %</span>`);
+    const drops = (K.DROPS[id] || []).map(
+      (d) => `${K.ITEMS[d.id].i} ${esc(K.ITEMS[d.id].n)} <span class="muted">${d.p} %</span>`,
+    );
     return `<div class="item-card"><div class="ic-head"><span class="ic-ico">${m.i}</span><div><b>${esc(m.n)}</b> <span class="muted">niv. ${lvl}</span>
       <div class="small">❤️ ${u.pvMax} · ⭐ ${u.s.pa} · 👟 ${u.s.pm}</div></div></div>
       <div class="small">Résistances : ${resLine(m.res)}</div>
@@ -492,13 +525,16 @@
     UI.modal(
       `<h2>Recruter un personnage</h2>
       <div class="cls-grid">${Object.values(K.CLASSES)
-        .map((c) => `<button class="cls ${c.id === sel.id ? 'on' : ''}" data-act="recruitPick" data-cls="${c.id}"><span class="cls-i">${c.i}</span><b>${c.n}</b><span class="small muted">${c.role}</span><span>${c.els.map((e) => K.ELEMENTS[e].i).join(' ')}</span></button>`)
+        .map(
+          (c) =>
+            `<button class="cls ${c.id === sel.id ? 'on' : ''}" data-act="recruitPick" data-cls="${c.id}"><span class="cls-i">${c.i}</span><b>${c.n}</b><span class="small muted">${c.role}</span><span>${c.els.map((e) => K.ELEMENTS[e].i).join(' ')}</span></button>`,
+        )
         .join('')}</div>
       <div class="cls-detail"><p>${sel.desc}</p><p class="small"><b>Passif — ${sel.passive.n} :</b> ${sel.passive.d}</p>
         <div class="small muted">Sorts : ${sel.spells.map((s) => `${s.i} ${esc(s.n)}${s.lvl > 1 ? ` <span class="muted">(${s.lvl})</span>` : ''}`).join(' · ')}</div></div>
       <div class="row"><label>Nom <input id="rname" maxlength="16" value="${esc(name)}"></label>
       <button class="btn" data-act="recruitConfirm">Recruter</button></div>`,
-      { wide: true }
+      { wide: true },
     );
   };
   A.recruitPick = (d) => {
@@ -582,12 +618,13 @@
     }
     const owner = K.ownerOf(inst.uid);
     buttons += `<button class="btn ghost" data-act="forgeOpen" data-uid="${inst.uid}">⚒️ Forge</button>`;
-    if (!owner) buttons += `<button class="btn ghost danger" data-act="recycle" data-uid="${inst.uid}" data-close="1">♻️ Recycler (+💠 ${K.recycleValue(inst)})</button>`;
+    if (!owner)
+      buttons += `<button class="btn ghost danger" data-act="recycle" data-uid="${inst.uid}" data-close="1">♻️ Recycler (+💠 ${K.recycleValue(inst)})</button>`;
     UI.modal(
       `<div class="item-modal">${UI.itemHTML(inst, null, { char: c, unit: c ? UI.fakeUnit(K.fullStats(c), c) : null })}
         ${c && compare ? `<div class="cmp-box"><h3>Pour ${esc(c.name)}</h3>${compare}</div>` : ''}</div>
         <div class="row">${buttons}</div>`,
-      { wide: !!compare }
+      { wide: !!compare },
     );
   };
   A.equip = (d) => {
@@ -629,7 +666,9 @@
     const r = K.reroll(d.uid);
     if (!r.ok) return UI.toast(r.why, 'bad');
     const inst = K.item(d.uid);
-    const delta = Object.keys(inst.st).map((k) => inst.st[k] - (r.before[k] || 0)).reduce((a, b) => a + b, 0);
+    const delta = Object.keys(inst.st)
+      .map((k) => inst.st[k] - (r.before[k] || 0))
+      .reduce((a, b) => a + b, 0);
     UI.toast(`Nouveau jet : ${K.jet(inst)} % ${delta > 0 ? '▲' : delta < 0 ? '▼' : '='}`, delta >= 0 ? '' : 'bad');
     App.render();
   };
@@ -680,13 +719,17 @@
     App.go('equipe');
   };
   A.exportSave = () => {
-    UI.modal(`<h2>Exporter la sauvegarde</h2><p class="small muted">Copie ce texte pour transférer ta partie.</p><textarea class="savebox" readonly>${K.exportSave()}</textarea>`);
+    UI.modal(
+      `<h2>Exporter la sauvegarde</h2><p class="small muted">Copie ce texte pour transférer ta partie.</p><textarea class="savebox" readonly>${K.exportSave()}</textarea>`,
+    );
     const t = document.querySelector('.savebox');
     t.focus();
     t.select();
   };
   A.importSave = () => {
-    UI.modal(`<h2>Importer une sauvegarde</h2><p class="small muted">Colle le texte exporté. La partie actuelle sera remplacée.</p><textarea class="savebox" id="importbox"></textarea><div class="row"><button class="btn" data-act="importConfirm">Importer</button></div>`);
+    UI.modal(
+      `<h2>Importer une sauvegarde</h2><p class="small muted">Colle le texte exporté. La partie actuelle sera remplacée.</p><textarea class="savebox" id="importbox"></textarea><div class="row"><button class="btn" data-act="importConfirm">Importer</button></div>`,
+    );
   };
   A.importConfirm = () => {
     try {
@@ -694,26 +737,30 @@
       UI.closeModal();
       UI.toast('Sauvegarde importée.');
       App.go('equipe');
-    } catch (e) {
+    } catch {
       UI.toast('Sauvegarde invalide.', 'bad');
     }
   };
 
   // ─── Lancer un combat ───
   A.fight = (d) => App.startFight(K.ZONE[d.z], Number(d.r));
-  A.training = (d) => App.startFight(K.ZONES[0], 0, { training: true, dummyRes: { reTerre: +d.res, reFeu: +d.res, reEau: +d.res, reAir: +d.res } });
+  A.training = (d) =>
+    App.startFight(K.ZONES[0], 0, {
+      training: true,
+      dummyRes: { reTerre: +d.res, reFeu: +d.res, reEau: +d.res, reAir: +d.res },
+    });
 
   App.startFight = (zone, room, opts = {}) => {
-    if (!K.teamChars().length) return UI.toast("Ton équipe est vide.", 'bad');
+    if (!K.teamChars().length) return UI.toast('Ton équipe est vide.', 'bad');
     const cb = K.createCombat(zone, room, opts);
     App.screen = 'combat';
     UI.closeModal();
     K.CombatView.open(cb, {
-      onEnd: (result) => App.afterFight(cb, result, zone, room, opts),
+      onEnd: (result) => App.afterFight(cb, result, zone, room),
     });
   };
 
-  App.afterFight = (cb, result, zone, room, opts) => {
+  App.afterFight = (cb, result, zone, room) => {
     if (cb.training) {
       const allies = cb.units.filter((u) => u.side === 'ally');
       const rounds = Math.max(1, cb.round);
@@ -722,7 +769,7 @@
         <table class="eltab"><thead><tr><th></th><th>Dommages</th><th>Par tour</th><th>Soins</th></tr></thead><tbody>
         ${allies.map((u) => `<tr><td>${u.i} ${esc(u.name)}</td><td><b>${u.dealt}</b></td><td>${Math.round(u.dealt / rounds)}</td><td>${u.healed}</td></tr>`).join('')}
         </tbody></table><div class="row"><button class="btn" data-act="leaveFight">Retour</button></div>`,
-        { noClose: true }
+        { noClose: true },
       );
       return;
     }
@@ -733,7 +780,7 @@
         `<h2 class="lose">${result === 'flee' ? '🏳️ Abandon' : '💀 Défaite'}</h2>
         <p>Ton équipe se replie. Ajuste ton build — éléments, résistances, sorts — et retente ta chance.</p>
         <div class="row"><button class="btn" data-act="refight" data-z="${zone.id}" data-r="${room}">Réessayer</button><button class="btn ghost" data-act="leaveFight">Retour aux donjons</button></div>`,
-        { noClose: true }
+        { noClose: true },
       );
       return;
     }
@@ -742,7 +789,10 @@
     UI.modal(
       `<h2 class="win">🏆 Victoire !</h2>
       <div class="rew-xp">${res.xp
-        .map((x) => `<div>${K.CLASSES[x.c.cls].i} <b>${esc(x.c.name)}</b> +${x.xp} XP ${x.ups ? `<span class="lvlup">▲ niveau ${x.c.lvl} !</span>` : ''}</div>`)
+        .map(
+          (x) =>
+            `<div>${K.CLASSES[x.c.cls].i} <b>${esc(x.c.name)}</b> +${x.xp} XP ${x.ups ? `<span class="lvlup">▲ niveau ${x.c.lvl} !</span>` : ''}</div>`,
+        )
         .join('')}</div>
       <div class="small muted">+${res.eclats} 💠 éclats</div>
       ${res.unlock ? `<div class="unlock">🗺️ Nouvelle zone débloquée : <b>${res.unlock.n}</b></div>` : ''}
@@ -754,7 +804,7 @@
         <button class="btn ghost" data-act="leaveFight" data-to="build">🧩 Build</button>
         <button class="btn ghost" data-act="leaveFight">Donjons</button>
       </div>`,
-      { noClose: true, wide: true }
+      { noClose: true, wide: true },
     );
   };
   A.refight = (d) => {
