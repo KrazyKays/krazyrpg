@@ -228,12 +228,12 @@
       );
     }
 
-    isAllyCell(x, y) {
+    isAllyCell(x) {
       return x <= 1;
     }
 
     placeAlly(u, x, y) {
-      if (this.phase !== 'placement' || u.side !== 'ally' || !this.isAllyCell(x, y) || this.isObst(x, y)) return;
+      if (this.phase !== 'placement' || u.side !== 'ally' || !this.isAllyCell(x) || this.isObst(x, y)) return;
       const other = this.unitAt(x, y);
       if (other && other.side !== 'ally') return;
       if (other) {

@@ -8,7 +8,7 @@
     let st = null;
     try {
       st = JSON.parse(localStorage.getItem(KEY));
-    } catch (e) {
+    } catch {
       st = null;
     }
     if (!st || st.v !== 2) st = K.newState();
@@ -26,7 +26,7 @@
   K.save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(K.state));
-    } catch (e) {
+    } catch {
       /* stockage indisponible : la partie continue sans sauvegarde */
     }
   };

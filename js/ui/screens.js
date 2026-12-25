@@ -737,7 +737,7 @@
       UI.closeModal();
       UI.toast('Sauvegarde importée.');
       App.go('equipe');
-    } catch (e) {
+    } catch {
       UI.toast('Sauvegarde invalide.', 'bad');
     }
   };
@@ -756,11 +756,11 @@
     App.screen = 'combat';
     UI.closeModal();
     K.CombatView.open(cb, {
-      onEnd: (result) => App.afterFight(cb, result, zone, room, opts),
+      onEnd: (result) => App.afterFight(cb, result, zone, room),
     });
   };
 
-  App.afterFight = (cb, result, zone, room, opts) => {
+  App.afterFight = (cb, result, zone, room) => {
     if (cb.training) {
       const allies = cb.units.filter((u) => u.side === 'ally');
       const rounds = Math.max(1, cb.round);

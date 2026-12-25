@@ -145,7 +145,7 @@
       const t = cb.unitAt(c.x, c.y);
       if (cb.phase === 'placement') {
         if (t && t.side === 'ally') this.placeSel = t === this.placeSel ? null : t;
-        else if (this.placeSel && cb.isAllyCell(c.x, c.y)) {
+        else if (this.placeSel && cb.isAllyCell(c.x)) {
           cb.placeAlly(this.placeSel, c.x, c.y);
           this.placeSel = null;
         }
