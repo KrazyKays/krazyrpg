@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le Banc d'essai</title>
+    <meta
+      name="claude:search"
+      content="Prototype jouable d'un jeu de builds tactique au tour par tour, en français. On assemble objets et sorts, on essaie sur un mannequin, puis on affronte deux boss sur une petite grille. Arène couleur sable sur fond bleu pétrole. Theorycrafting, RPG tactique, build tester."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #12323b;
+        --bg2: #1b444f;
+        --bg3: #27596a;
+        --ink: #f6efe0;
+        --mut: #b5cbcd;
+        --sable: #e3c08a;
+        --sable2: #d6b079;
+        --pierre: #6d5a4a;
+        --vif: #ff7452;
+        --elan: #74e0ee;
+        --dette: #ff9cb8;
+        --bon: #a5e887;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 'Avenir Next',
+          Avenir,
+          'Segoe UI',
+          Roboto,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      main {
+        max-width: 620px;
+        margin: auto;
+        padding: 14px 16px 96px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.05;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.2;
+        margin: 24px 0 8px;
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      small,
+      .mut {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: var(--bg2);
+        border: 0;
+        border-radius: 10px;
+        min-height: 44px;
+        padding: 8px 12px;
+        cursor: pointer;
+        text-align: left;
+        touch-action: manipulation;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.go {
+        background: var(--vif);
+        color: #2a0d05;
+        font-weight: 700;
+        text-align: center;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .row > button {
+        flex: 1;
+        text-align: center;
+      }
+      .on {
+        background: var(--sable) !important;
+        color: #2c1f10 !important;
+      }
+      .on small,
+      .on .mut {
+        color: #54401f;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        margin: 10px 0;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .stats div {
+        background: var(--bg2);
+        padding: 7px 8px;
+        font-size: 13px;
+        color: var(--mut);
+      }
+      .stats b {
+        display: block;
+        font-size: 21px;
+        line-height: 1.1;
+        color: var(--ink);
+      }
+      .stats .gros b {
+        color: var(--sable);
+      }
+      .list {
+        display: grid;
+        gap: 6px;
+      }
+      .list button {
+        width: 100%;
+      }
+      .list b {
+        display: block;
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+      .maj {
+        color: var(--vif);
+        font-weight: 700;
+      }
+      .on .maj {
+        color: #a02c0d;
+      }
+      .plus {
+        color: var(--bon);
+      }
+      .moins {
+        color: var(--vif);
+      }
+      .on .plus {
+        color: #245d10;
+      }
+      .on .moins {
+        color: #a02c0d;
+      }
+      .bar {
+        position: fixed;
+        inset: auto 0 0;
+        background: #0c252c;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+      }
+      .bar > div {
+        max-width: 588px;
+        margin: auto;
+        flex-wrap: nowrap;
+      }
+      .bar button {
+        padding: 6px;
+      }
+      #sheet {
+        position: fixed;
+        inset: 0;
+        background: #081a1fd9;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 5;
+      }
+      #sheet > div {
+        background: var(--bg);
+        width: 100%;
+        max-width: 620px;
+        max-height: 88vh;
+        overflow: auto;
+        padding: 16px;
+        border-radius: 16px 16px 0 0;
+      }
+      #combat {
+        padding: 8px 8px 12px;
+        max-width: 480px;
+      }
+      .hud {
+        display: flex;
+        gap: 4px 12px;
+        flex-wrap: wrap;
+        align-items: baseline;
+        font-size: 15px;
+        padding: 0 4px;
+      }
+      .hud b {
+        font-size: 19px;
+      }
+      .vie {
+        height: 7px;
+        background: #0c252c;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 3px;
+      }
+      .vie i {
+        display: block;
+        height: 100%;
+        background: var(--bon);
+        transition: width 0.25s;
+      }
+      .foe .vie i {
+        background: var(--vif);
+      }
+      .foes {
+        display: flex;
+        gap: 10px;
+        padding: 4px;
+      }
+      .foe {
+        flex: 1;
+        font-size: 14px;
+      }
+      .intent {
+        font-size: 14px;
+        padding: 0 4px 6px;
+        color: var(--sable);
+        min-height: 26px;
+      }
+      #plateau {
+        position: relative;
+        width: min(100%, max(308px, 100dvh - 325px));
+        margin: auto;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      #cases {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        height: 100%;
+      }
+      #cases button {
+        min-height: 0;
+        padding: 0;
+        border-radius: 0;
+        background: var(--sable);
+      }
+      #cases button:nth-child(even) {
+        background: var(--sable2);
+      }
+      #cases .mur {
+        background: linear-gradient(#8f7862 72%, #4c3d31 72%) !important;
+      }
+      #cases .dep {
+        box-shadow: inset 0 0 0 99px #2f9fb45c;
+      }
+      #cases .por {
+        box-shadow: inset 0 0 0 99px #5b7fd04d;
+      }
+      #cases .cib {
+        box-shadow: inset 0 0 0 99px #e2492a8c;
+      }
+      #cases .dan {
+        background-image: repeating-linear-gradient(45deg, #c22f1470 0 5px, transparent 5px 12px) !important;
+      }
+      #cases .sel {
+        outline: 3px solid #16292d;
+        outline-offset: -3px;
+      }
+      #pions {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .pion {
+        position: absolute;
+        width: 14.2857%;
+        height: 14.2857%;
+        transition:
+          left 0.22s,
+          top 0.22s;
+      }
+      .pion svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .pion.mort {
+        opacity: 0.25;
+      }
+      .pion em {
+        position: absolute;
+        inset: -6px -12px auto;
+        text-align: center;
+        font: 800 15px/1.2 system-ui;
+        color: #fff;
+        background: #7a1c08;
+        border-radius: 6px;
+        width: max-content;
+        margin: auto;
+        padding: 1px 5px;
+      }
+      .pion em.soin {
+        background: #24560f;
+      }
+      .pion em.vol {
+        animation: vol 0.9s forwards;
+      }
+      @keyframes vol {
+        70% {
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-22px);
+          opacity: 0;
+        }
+      }
+      #sorts {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin: 8px 0 4px;
+      }
+      #sorts button {
+        padding: 3px 1px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.1;
+        min-height: 50px;
+        overflow: hidden;
+      }
+      #sorts b {
+        display: block;
+        font-size: 17px;
+      }
+      .sE {
+        border-bottom: 4px solid var(--elan) !important;
+      }
+      .sD {
+        border-bottom: 4px solid var(--dette) !important;
+      }
+      .desc {
+        min-height: 50px;
+        font-size: 14px;
+        padding: 4px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      td,
+      th {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--bg3);
+        text-align: right;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation-duration: 0.01s !important;
+        }
+        .pion em.vol {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="build"></main>
+    <main id="combat" hidden></main>
+    <div id="sheet" hidden></div>
+
+    <script id="moteur">
+      // Prototype jetable. Moteur pur : (état, action) => état, sans DOM et sans hasard.
+      const M = (() => {
+        const L = 7;
+        const SLOTS = [
+          ['arme', 'Arme'],
+          ['coiffe', 'Coiffe'],
+          ['cape', 'Cape'],
+          ['amulette', 'Amulette'],
+          ['anneau', 'Anneau'],
+          ['ceinture', 'Ceinture'],
+          ['bottes', 'Bottes'],
+          ['relique', 'Relique'],
+        ];
+        const STATS = {
+          pa: 'PA',
+          pm: 'PM',
+          po: 'Portée',
+          pv: 'PV',
+          pui: '% dégâts',
+          do: 'dégâts par coup',
+          mel: '% au contact',
+          dis: '% à distance',
+          res: '% résistance',
+        };
+        const SETS = {
+          arp: {
+            n: 'Arpenteur',
+            b: [
+              [2, { pui: 15 }, '+15 % dégâts'],
+              [3, { pm: 1 }, '+1 PM'],
+              [4, { elanPlus: 3 }, 'chaque Élan donne +3 % de plus'],
+              [5, { pa: 1 }, '+1 PA'],
+            ],
+          },
+          hui: {
+            n: 'Huissier',
+            b: [
+              [2, { pv: 60 }, '+60 PV'],
+              [3, { taux: -10 }, 'échéance de Dette : 15 % au lieu de 25 %'],
+              [4, { pa: 1 }, '+1 PA'],
+            ],
+          },
+          hor: {
+            n: 'Horloge',
+            b: [
+              [2, { pui: 20 }, '+20 % dégâts'],
+              [3, { po: 1 }, '+1 portée'],
+              [4, { lancers: 1 }, '+1 lancer par tour pour chaque sort offensif'],
+            ],
+          },
+        };
+        const o = (id, slot, n, st, set, fx, txt) => ({ id, slot, n, st, set, fx, txt });
+        const ITEMS = [
+          o('a1', 'arme', "Lame d'Arpent", { pui: 25, do: 3 }, 'arp'),
+          o('a2', 'arme', 'Plume du Créancier', { pui: 30, po: 1, pv: -25 }, 'hui'),
+          o('a3', 'arme', 'Aiguille des Heures', { pa: 1 }, 'hor'),
+          o(
+            'a4',
+            'arme',
+            'Marteau du Dernier Mot',
+            {},
+            null,
+            'silence',
+            "Un seul sort offensif par tour, mais il gagne +20 % de dégâts par PA qu'il te reste.",
+          ),
+          o('c1', 'coiffe', "Capuche d'Arpent", { pui: 20, pv: 50 }, 'arp'),
+          o('c2', 'coiffe', "Toque de l'Huissier", { pui: 35, pv: 10 }, 'hui'),
+          o('c3', 'coiffe', 'Casque à Rouages', { pa: 1, po: 1, pui: -20 }, 'hor'),
+          o('k1', 'cape', 'Cape au Vent', { pm: 1, pui: 15 }, 'arp'),
+          o('k2', 'cape', 'Manteau de Plomb', { pv: 120, res: 10, pm: -1 }),
+          o('k3', 'cape', 'Cape des Échéances', { pui: 20, pv: 50 }, 'hui'),
+          o('m1', 'amulette', 'Cœur à Ressort', { pa: 1, pv: 15 }),
+          o('m2', 'amulette', 'Médaille du Bretteur', { mel: 35, do: 3 }),
+          o('m3', 'amulette', 'Œil de Longue-vue', { dis: 25, po: 1 }),
+          o('m4', 'amulette', 'Sablier Plein', { pa: 1, pui: 15, pv: -40 }, 'hor'),
+          o('r1', 'anneau', 'Anneau de Cadence', { do: 9 }),
+          o('r2', 'anneau', 'Anneau de Gage', { pui: 30, do: 2 }, 'hui'),
+          o('r3', 'anneau', 'Anneau de Foulée', { pm: 1, do: 3 }, 'arp'),
+          o(
+            't1',
+            'ceinture',
+            'Ceinture du Passeur',
+            {},
+            null,
+            'passeur',
+            "L'Élan est conservé d'un tour à l'autre (15 au plus au lieu de 10) et tu en gagnes 2 au début de chaque tour.",
+          ),
+          o('t2', 'ceinture', 'Ceinturon Lesté', { pv: 80, res: 5 }),
+          o('t3', 'ceinture', "Ceinture d'Horloger", { pa: 1, pui: 20, pm: -1 }, 'hor'),
+          o('b1', 'bottes', "Bottes d'Arpent", { pm: 1, pui: 15 }, 'arp'),
+          o('b2', 'bottes', 'Semelles de Plume', { pm: 2, pv: -30 }),
+          o('b3', 'bottes', 'Sabots de Fonte', { pa: 1, pv: 50, pm: -1 }),
+          o(
+            'l1',
+            'relique',
+            'Registre sans Fin',
+            {},
+            null,
+            'registre',
+            'La moitié des dégâts reçus devient de la Dette au lieu de coûter des PV.',
+          ),
+          o(
+            'l2',
+            'relique',
+            'Pendule Fêlé',
+            {},
+            null,
+            'pendule',
+            'Aux tours 3, 6 et 9, tes dégâts sont doublés. Les autres tours : -20 %.',
+          ),
+          o('l3', 'relique', 'Œuf de Calcaire', { pv: 100 }),
+          o(
+            'l4',
+            'relique',
+            'Miroir Jumeau',
+            { pa: -1 },
+            null,
+            'miroir',
+            'Ton premier sort offensif de chaque tour frappe une seconde fois, à 40 %.',
+          ),
+        ];
+        // r : portée, base : dégâts, per : lancers par tour, cd : relance en tours, k : effet
+        const S = (id, ec, n, ab, pa, r, base, per, cd, txt, x) => ({ id, ec, n, ab, pa, r, base, per, cd, txt, ...x });
+        const SORTS = [
+          S('taillade', 'E', 'Taillade', 'Tail.', 3, [1, 1], 17, 3, 0, 'Frappe simple au contact.'),
+          S('percee', 'E', 'Percée', 'Perc.', 4, [1, 1], 22, 2, 0, '+10 % par Élan, puis consomme tout ton Élan.', {
+            elan: 10,
+            vide: 1,
+          }),
+          S(
+            'glissade',
+            'E',
+            'Glissade',
+            'Glis.',
+            2,
+            [1, 3],
+            0,
+            2,
+            0,
+            'Fonce en ligne droite sur une case libre. Chaque case donne 1 Élan.',
+            { k: 'dash' },
+          ),
+          S(
+            'volte',
+            'E',
+            'Volte',
+            'Volte',
+            3,
+            [1, 1],
+            14,
+            1,
+            0,
+            'Frappe, puis passe derrière la cible si la case est libre. +2 Élan.',
+            { k: 'volte' },
+          ),
+          S(
+            'fouet',
+            'E',
+            'Fouet du Vent',
+            'Fouet',
+            3,
+            [1, 4],
+            13,
+            2,
+            0,
+            'Repousse de 2 cases. +15 dégâts par case bloquée.',
+            { k: 'push' },
+          ),
+          S(
+            'tourbillon',
+            'E',
+            'Tourbillon',
+            'Tourb.',
+            5,
+            [0, 0],
+            21,
+            1,
+            0,
+            'Touche tous les ennemis à 2 cases. +5 % par Élan, sans le consommer.',
+            { k: 'aire', elan: 5 },
+          ),
+          S('souffle', 'E', 'Second Souffle', 'Souf.', 2, [0, 0], 0, 1, 2, '+3 PM pour ce tour.', { k: 'pm' }),
+          S('emprunt', 'D', 'Emprunt', 'Empr.', 0, [0, 0], 0, 1, 3, '+3 PA tout de suite, +60 Dette.', { k: 'pa' }),
+          S(
+            'interets',
+            'D',
+            'Intérêts',
+            'Intér.',
+            3,
+            [1, 4],
+            13,
+            2,
+            0,
+            'Touche la cible et les ennemis collés à elle. +15 Dette.',
+            { k: 'voisins', plus: 15 },
+          ),
+          S('saisie', 'D', 'Saisie', 'Saisie', 4, [1, 5], 19, 2, 0, '+1 % de dégâts par tranche de 2 Dette.', {
+            dette: 0.5,
+          }),
+          S(
+            'ponction',
+            'D',
+            'Ponction',
+            'Ponc.',
+            3,
+            [1, 2],
+            14,
+            1,
+            0,
+            "Te soigne d'autant. Le soin efface d'abord ta Dette.",
+            { k: 'vol' },
+          ),
+          S(
+            'transfert',
+            'D',
+            'Transfert',
+            'Transf.',
+            3,
+            [1, 3],
+            0,
+            1,
+            0,
+            'La moitié de ta Dette quitte ton compte et devient des dégâts bruts.',
+            { k: 'transfert', off: 1 },
+          ),
+          S(
+            'faillite',
+            'D',
+            'Faillite',
+            'Faill.',
+            6,
+            [1, 3],
+            34,
+            1,
+            2,
+            '+1 % de dégâts par Dette, puis efface toute ta Dette.',
+            { dette: 1, k: 'faillite' },
+          ),
+          S(
+            'moratoire',
+            'D',
+            'Moratoire',
+            'Morat.',
+            2,
+            [0, 0],
+            0,
+            1,
+            3,
+            "Pas d'échéance ce tour. Jusqu'à ton prochain tour, tout dégât reçu devient de la Dette.",
+            { k: 'morat' },
+          ),
+        ];
+        for (const s of SORTS) s.off = !!(s.base || s.off);
+        const FORGE = {
+          aucune: { n: 'Rien', st: {} },
+          pa: { n: '+1 PA, -25 % dégâts', st: { pa: 1, pui: -25 } },
+          pm: { n: '+1 PM, -15 % dégâts', st: { pm: 1, pui: -15 } },
+          po: { n: '+1 portée, -40 PV', st: { po: 1, pv: -40 } },
+        };
+        const sort = (id) => SORTS.find((s) => s.id === id),
+          item = (id) => ITEMS.find((i) => i.id === id);
+
+        function calcul(b, sans) {
+          const s = {
+            pa: 7,
+            pm: 3,
+            po: 0,
+            pv: 260,
+            pui: 0,
+            do: 0,
+            mel: 0,
+            dis: 0,
+            res: 0,
+            elanPlus: 0,
+            taux: 25,
+            lancers: 0,
+            fx: {},
+            sets: {},
+          };
+          const add = (st) => {
+            for (const k in st) s[k] += st[k];
+          };
+          for (const [slot] of SLOTS) {
+            const i = b.eq[slot] && slot !== sans && item(b.eq[slot]);
+            if (!i) continue;
+            add(i.st);
+            if (i.fx) s.fx[i.fx] = true;
+            if (i.set) s.sets[i.set] = (s.sets[i.set] || 0) + 1;
+          }
+          for (const k in s.sets) for (const [n, st] of SETS[k].b) if (s.sets[k] >= n) add(st);
+          add(FORGE[b.forge].st);
+          s.pa = Math.min(12, s.pa);
+          s.pm = Math.max(0, Math.min(6, s.pm));
+          return s;
+        }
+        // c : contexte du coup, enregistré pour pouvoir le rejouer sans un objet donné.
+        function degats(s, c) {
+          if (c.brut != null) return c.brut;
+          if (c.miroir && !s.fx.miroir) return 0;
+          let d = c.base * (1 + (s.pui + (c.dist <= 1 ? s.mel : s.dis)) / 100) + s.do;
+          d *= 1 + (c.tauxElan ? c.elan * (c.tauxElan + s.elanPlus) : 0) / 100;
+          d *= 1 + (c.dette * c.tauxDette) / 100;
+          if (s.fx.silence) d *= 1 + 0.2 * c.reste;
+          if (s.fx.pendule) d *= c.tour % 3 ? 0.8 : 2;
+          if (c.miroir) d *= 0.4;
+          return Math.max(0, Math.floor(d));
+        }
+
+        const BOSS = {
+          mannequin: {
+            n: 'Mannequin',
+            q: 'Aucune pression : combien fais-tu en 3 tours ?',
+            hero: [3, 4],
+            murs: [
+              [0, 2],
+              [6, 2],
+            ],
+            foes: [{ id: 'm', n: 'Mannequin', t: 'mannequin', x: 3, y: 1, pv: 99999 }],
+          },
+          bastion: {
+            n: 'Le Bastion',
+            q: 'Peux-tu percer une armure et fuir à temps ?',
+            hero: [3, 6],
+            murs: [
+              [1, 2],
+              [5, 2],
+              [2, 4],
+              [4, 4],
+            ],
+            foes: [{ id: 'b', n: 'Bastion', t: 'bastion', x: 3, y: 1, pv: 1050, arm: 14 }],
+          },
+          jumelles: {
+            n: 'Ambre et Onyx',
+            q: 'Peux-tu abattre deux cibles presque ensemble ?',
+            hero: [3, 6],
+            murs: [
+              [3, 3],
+              [1, 4],
+              [5, 4],
+            ],
+            foes: [
+              { id: 'a', n: 'Ambre', t: 'ambre', x: 2, y: 1, pv: 520 },
+              { id: 'o', n: 'Onyx', t: 'onyx', x: 4, y: 1, pv: 440 },
+            ],
+          },
+        };
+        const LIMITE = 10;
+        const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+        const dans = (x, y) => x >= 0 && y >= 0 && x < L && y < L;
+        const mur = (e, x, y) => e.murs.some(([a, b]) => a === x && b === y);
+        const foeEn = (e, x, y) => e.foes.find((f) => f.hp > 0 && f.x === x && f.y === y);
+        const libre = (e, x, y) => dans(x, y) && !mur(e, x, y) && !foeEn(e, x, y) && !(e.h.x === x && e.h.y === y);
+        const DIRS = [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ];
+
+        function creer(build, boss) {
+          const s = calcul(build),
+            d = BOSS[boss];
+          return {
+            boss,
+            build,
+            s,
+            murs: d.murs,
+            h: {
+              x: d.hero[0],
+              y: d.hero[1],
+              hp: s.pv,
+              pa: s.pa,
+              pm: s.pm,
+              elan: s.fx.passeur ? 2 : 0,
+              dette: 0,
+              morat: false,
+            },
+            foes: d.foes.map((f) => ({ ...f, hp: f.pv })),
+            tour: 1,
+            uses: {},
+            cd: {},
+            off: 0,
+            hits: [],
+            lignes: [{ inf: 0, sub: 0, pa: 0 }],
+            fin: null,
+            msg: '',
+          };
+        }
+        function champ(e, de, max) {
+          const vu = { [de.x + ',' + de.y]: { n: 0 } },
+            file = [[de.x, de.y]];
+          while (file.length) {
+            const [x, y] = file.shift(),
+              v = vu[x + ',' + y];
+            if (v.n >= max) continue;
+            for (const [a, b] of DIRS) {
+              const k = x + a + ',' + (y + b);
+              if (vu[k] || !libre(e, x + a, y + b)) continue;
+              vu[k] = { n: v.n + 1 };
+              file.push([x + a, y + b]);
+            }
+          }
+          return vu;
+        }
+        // Ligne de vue : on échantillonne le segment ; murs et créatures la coupent.
+        function vue(e, x, y) {
+          const n = 24;
+          for (let i = 1; i < n; i++) {
+            const cx = e.h.x + ((x - e.h.x) * i) / n,
+              cy = e.h.y + ((y - e.h.y) * i) / n,
+              rx = Math.round(cx),
+              ry = Math.round(cy);
+            if ((rx === e.h.x && ry === e.h.y) || (rx === x && ry === y)) continue;
+            if (Math.abs(cx - rx) > 0.45 || Math.abs(cy - ry) > 0.45) continue;
+            if (mur(e, rx, ry) || foeEn(e, rx, ry)) return false;
+          }
+          return true;
+        }
+        const lancers = (e, s) => s.per + (s.off ? e.s.lancers : 0);
+        function refus(e, s) {
+          if (e.fin) return 'Combat terminé.';
+          if (e.cd[s.id]) return `Disponible dans ${e.cd[s.id]} tour${e.cd[s.id] > 1 ? 's' : ''}.`;
+          if ((e.uses[s.id] || 0) >= lancers(e, s)) return 'Déjà lancé autant que possible ce tour.';
+          if (s.off && e.s.fx.silence && e.off) return 'Marteau du Dernier Mot : un seul sort offensif par tour.';
+          if (e.h.pa < s.pa) return `Il manque ${s.pa - e.h.pa} PA.`;
+          return null;
+        }
+        const porteeMax = (e, s) => (s.r[1] > 1 && s.k !== 'dash' ? s.r[1] + e.s.po : s.r[1]);
+        function aPortee(e, s, x, y) {
+          const d = dist(e.h, { x, y });
+          if (!dans(x, y) || mur(e, x, y) || d < s.r[0] || d > porteeMax(e, s)) return false;
+          if (s.k === 'dash') {
+            if (x !== e.h.x && y !== e.h.y) return false;
+            const a = Math.sign(x - e.h.x),
+              b = Math.sign(y - e.h.y);
+            for (let i = 1; i <= d; i++) if (!libre(e, e.h.x + a * i, e.h.y + b * i)) return false;
+            return true;
+          }
+          return !d || vue(e, x, y);
+        }
+        const cible = (e, s, x, y) => aPortee(e, s, x, y) && (s.k === 'dash' || s.r[1] === 0 || !!foeEn(e, x, y));
+
+        const gagneElan = (e, n) => {
+          e.h.elan = Math.min(e.s.fx.passeur ? 15 : 10, e.h.elan + n);
+        };
+        function soigne(e, n) {
+          const r = Math.min(n, e.h.dette);
+          e.h.dette -= r;
+          e.h.hp = Math.min(e.s.pv, e.h.hp + n - r);
+        }
+        function frappe(e, f, c, sid) {
+          const l = e.lignes.at(-1),
+            v = Math.max(0, degats(e.s, c) - (f.arm || 0)),
+            eff = Math.min(v, f.hp);
+          f.hp -= eff;
+          l.inf += eff;
+          e.hits.push({ c, sid, arm: f.arm || 0, eff });
+          if (!f.hp) f.mortAu = e.tour;
+          return eff;
+        }
+        function verifie(e) {
+          if (!e.fin && e.foes.every((f) => f.hp <= 0)) {
+            e.fin = 'victoire';
+            e.lignes.at(-1).pa = e.h.pa;
+          }
+        }
+        function lancer(e, s, x, y) {
+          const h = e.h,
+            f = foeEn(e, x, y);
+          h.pa -= s.pa;
+          e.uses[s.id] = (e.uses[s.id] || 0) + 1;
+          if (s.cd) e.cd[s.id] = s.cd;
+          const premier = s.off && !e.off;
+          if (s.off) e.off++;
+          let cibles =
+            s.k === 'aire'
+              ? e.foes.filter((g) => g.hp > 0 && dist(h, g) <= 2)
+              : s.k === 'voisins'
+                ? e.foes.filter((g) => g.hp > 0 && dist(f, g) <= 1)
+                : f && s.off
+                  ? [f]
+                  : [];
+          let total = 0;
+          const brut = s.k === 'transfert' ? Math.floor(h.dette / 2) : null;
+          if (brut != null) h.dette -= brut;
+          for (const g of cibles) {
+            const c = {
+              base: s.base,
+              brut,
+              dist: dist(h, g),
+              elan: h.elan,
+              tauxElan: s.elan || 0,
+              dette: h.dette,
+              tauxDette: s.dette || 0,
+              reste: h.pa,
+              tour: e.tour,
+            };
+            total += frappe(e, g, c, s.id);
+            if (premier && e.s.fx.miroir && g.hp > 0)
+              total += frappe(
+                e,
+                g,
+                brut != null ? { ...c, brut: Math.floor(brut * 0.4) } : { ...c, miroir: true },
+                s.id,
+              );
+          }
+          if (s.vide) h.elan = 0;
+          if (s.plus) h.dette += s.plus;
+          if (s.k === 'dash') {
+            gagneElan(e, dist(h, { x, y }));
+            h.x = x;
+            h.y = y;
+          }
+          if (s.k === 'volte') {
+            const nx = 2 * x - h.x,
+              ny = 2 * y - h.y;
+            if (libre(e, nx, ny)) {
+              h.x = nx;
+              h.y = ny;
+            }
+            gagneElan(e, 2);
+          }
+          if (s.k === 'push' && f.hp > 0) {
+            const dx = f.x - h.x,
+              dy = f.y - h.y,
+              [a, b] = Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+            for (let i = 0; i < 2 && f.hp > 0; i++)
+              if (libre(e, f.x + a, f.y + b)) {
+                f.x += a;
+                f.y += b;
+              } else frappe(e, f, { brut: 15 }, s.id);
+          }
+          if (s.k === 'pm') h.pm += 3;
+          if (s.k === 'pa') {
+            h.pa += 3;
+            h.dette += 60;
+          }
+          if (s.k === 'vol') soigne(e, total);
+          if (s.k === 'faillite') h.dette = 0;
+          if (s.k === 'morat') h.morat = true;
+          verifie(e);
+        }
+
+        function blesse(e, n, qui) {
+          const d = Math.round(n * (1 - e.s.res / 100)),
+            dette = e.h.morat ? d : e.s.fx.registre ? Math.floor(d / 2) : 0;
+          e.h.dette += dette;
+          e.h.hp -= d - dette;
+          e.lignes.at(-1).sub += d - dette;
+          e.msg += `${qui} : ${d}${dette ? ` (dont ${dette} en Dette)` : ''}. `;
+        }
+        function marche(e, f, pm, note) {
+          let best = [note(f.x, f.y), 0, f.x, f.y];
+          const vu = champ(e, f, pm);
+          for (const k in vu) {
+            const [x, y] = k.split(',').map(Number),
+              c = [note(x, y), vu[k].n, x, y];
+            if (c[0] < best[0] || (c[0] === best[0] && c[1] < best[1])) best = c;
+          }
+          f.x = best[2];
+          f.y = best[3];
+        }
+        const secousse = (t) => t % 4 === 0;
+        // Distance de marche réelle jusqu'au héros, pour contourner les murs.
+        function chemin(e) {
+          const vu = champ(e, e.h, 99);
+          return (x, y) => (dist({ x, y }, e.h) === 1 ? 1 : (vu[x + ',' + y]?.n ?? 50 + dist({ x, y }, e.h)));
+        }
+        const AGIT = {
+          mannequin: (e) => blesse(e, 40, 'Le mannequin riposte'),
+          bastion: (e, f) => {
+            if (secousse(e.tour)) {
+              if (dist(f, e.h) <= 3) blesse(e, 220, 'Effondrement');
+              else e.msg += "Tu échappes à l'Effondrement. ";
+              return;
+            }
+            const eh = { ...e, foes: e.foes.filter((g) => g !== f) };
+            marche(eh, f, 2, chemin(eh));
+            if (dist(f, e.h) === 1) blesse(e, 62, 'Le Bastion écrase');
+            else blesse(e, 36, 'Le Bastion lance un bloc');
+          },
+          ambre: (e, f) => {
+            const eh = { ...e, foes: e.foes.filter((g) => g !== f) };
+            marche(eh, f, 4, chemin(eh));
+            if (dist(f, e.h) === 1) {
+              blesse(e, 40, 'Ambre');
+              e.h.colle = true;
+              e.msg += 'Englué : -2 PM. ';
+            }
+          },
+          onyx: (e, f) => {
+            const eh = { ...e, foes: e.foes.filter((g) => g !== f) };
+            marche(eh, f, 2, (x, y) => {
+              const d = dist({ x, y }, e.h);
+              return d > 5 ? d : 5 - d;
+            });
+            if (dist(f, e.h) <= 5) blesse(e, 28, 'Onyx');
+          },
+        };
+        function finTour(e) {
+          const h = e.h;
+          e.msg = '';
+          e.lignes.at(-1).pa = h.pa;
+          if (h.dette && !h.morat) {
+            const p = Math.ceil((h.dette * e.s.taux) / 100);
+            h.dette -= p;
+            h.hp -= p;
+            e.lignes.at(-1).sub += p;
+            e.msg += `Échéance : ${p} PV. `;
+          }
+          if (h.hp > 0)
+            for (const f of e.foes) {
+              if (f.hp > 0) {
+                if (h.hp > 0) AGIT[f.t](e, f);
+                continue;
+              }
+              if (f.mortAu < e.tour && e.foes.some((g) => g.hp > 0)) {
+                let k = [[0, 0], ...DIRS].find(([a, b]) => libre(e, f.x + a, f.y + b));
+                if (!k) continue;
+                f.x += k[0];
+                f.y += k[1];
+                f.hp = Math.round(f.pv / 2);
+                e.msg += `${f.n} se relève à la moitié de ses PV ! `;
+              }
+            }
+          if (h.hp <= 0) {
+            h.hp = 0;
+            e.fin = 'défaite';
+            return;
+          }
+          if (e.tour >= LIMITE) {
+            e.fin = e.boss === 'mannequin' ? 'arrêt' : 'défaite';
+            e.msg += `Limite de ${LIMITE} tours atteinte.`;
+            return;
+          }
+          e.tour++;
+          e.uses = {};
+          e.off = 0;
+          h.pa = e.s.pa;
+          h.pm = Math.max(0, e.s.pm - (h.colle ? 2 : 0));
+          h.colle = h.morat = false;
+          for (const k in e.cd) if (!--e.cd[k]) delete e.cd[k];
+          if (e.s.fx.passeur) gagneElan(e, 2);
+          else h.elan = 0;
+          e.lignes.push({ inf: 0, sub: 0, pa: 0 });
+        }
+        function jouer(e0, a) {
+          if (e0.fin) return e0;
+          const e = structuredClone(e0);
+          if (a.t === 'bouge') {
+            const v = champ(e, e.h, e.h.pm)[a.x + ',' + a.y];
+            if (!v || !v.n) return e0;
+            e.h.pm -= v.n;
+            e.h.x = a.x;
+            e.h.y = a.y;
+            gagneElan(e, v.n);
+          } else if (a.t === 'sort') {
+            const s = sort(a.id);
+            if (refus(e, s) || !cible(e, s, a.x, a.y)) return e0;
+            lancer(e, s, a.x, a.y);
+          } else if (a.t === 'fin') finTour(e);
+          else if (a.t === 'arret') e.fin = 'arrêt';
+          return e;
+        }
+        function intention(e) {
+          const m = e.foes[0].t;
+          if (m === 'mannequin') return 'Riposte : 40 dégâts à la fin de chaque tour.';
+          if (m === 'bastion')
+            return secousse(e.tour)
+              ? 'EFFONDREMENT à la fin de ce tour : 220 dégâts à 3 cases ou moins !'
+              : `Armure : -14 par coup. Contact 62, sinon bloc 36. Effondrement dans ${4 - (e.tour % 4)} tour${4 - (e.tour % 4) > 1 ? 's' : ''}.`;
+          const mort = e.foes.find((f) => f.hp <= 0);
+          return mort
+            ? mort.mortAu < e.tour
+              ? `Dernière chance : ${mort.n} se relève à la fin de ce tour !`
+              : `${mort.n} se relèvera à la fin du prochain tour.`
+            : 'Si une seule tombe, elle se relève à la fin du tour suivant. Ambre te colle : -2 PM.';
+        }
+        // Ce que chaque objet a apporté, en rejouant les mêmes coups sans lui.
+        function apports(e) {
+          const tot = (s) => e.hits.reduce((t, h) => t + Math.max(0, degats(s, h.c) - h.arm), 0),
+            plein = tot(e.s);
+          return SLOTS.filter(([k]) => e.build.eq[k])
+            .map(([k]) => ({ n: item(e.build.eq[k]).n, v: plein - tot(calcul(e.build, k)) }))
+            .sort((a, b) => b.v - a.v);
+        }
+        const EX = {
+          neutre: {
+            n: 'Départ',
+            d: 'Un build moyen, sans idée directrice.',
+            b: {
+              eq: {
+                arme: 'a1',
+                coiffe: 'c3',
+                cape: 'k3',
+                amulette: 'm1',
+                anneau: 'r2',
+                ceinture: 't2',
+                bottes: 'b1',
+                relique: 'l3',
+              },
+              forge: 'aucune',
+              sorts: ['taillade', 'percee', 'glissade', 'fouet', 'interets', 'saisie', 'ponction'],
+            },
+          },
+          pendule: {
+            n: 'Le Pendule',
+            d: "Courir, accumuler de l'Élan, tout mettre dans une Percée.",
+            b: {
+              eq: {
+                arme: 'a1',
+                coiffe: 'c1',
+                cape: 'k1',
+                amulette: 'm1',
+                anneau: 'r3',
+                ceinture: 't1',
+                bottes: 'b1',
+                relique: 'l3',
+              },
+              forge: 'aucune',
+              sorts: ['taillade', 'percee', 'glissade', 'volte', 'tourbillon', 'souffle', 'ponction'],
+            },
+          },
+          debiteur: {
+            n: 'Le Débiteur',
+            d: 'Transformer les coups reçus en Dette, puis frapper fort avec.',
+            b: {
+              eq: {
+                arme: 'a2',
+                coiffe: 'c2',
+                cape: 'k3',
+                amulette: 'm1',
+                anneau: 'r2',
+                ceinture: 't2',
+                bottes: 'b3',
+                relique: 'l1',
+              },
+              forge: 'aucune',
+              sorts: ['emprunt', 'interets', 'saisie', 'ponction', 'transfert', 'faillite', 'moratoire'],
+            },
+          },
+          silence: {
+            n: 'Le Silence',
+            d: 'Un seul coup par tour, nourri par les PA gardés.',
+            b: {
+              eq: {
+                arme: 'a4',
+                coiffe: 'c3',
+                cape: 'k1',
+                amulette: 'm4',
+                anneau: 'r3',
+                ceinture: 't3',
+                bottes: 'b1',
+                relique: 'l3',
+              },
+              forge: 'aucune',
+              sorts: ['percee', 'glissade', 'volte', 'souffle', 'emprunt', 'transfert', 'moratoire'],
+            },
+          },
+        };
+        return {
+          L,
+          SLOTS,
+          STATS,
+          SETS,
+          ITEMS,
+          SORTS,
+          FORGE,
+          BOSS,
+          EX,
+          sort,
+          item,
+          calcul,
+          degats,
+          creer,
+          champ,
+          aPortee,
+          cible,
+          refus,
+          lancers,
+          porteeMax,
+          jouer,
+          intention,
+          apports,
+          secousse,
+          dist,
+        };
+      })();
+    </script>
+    <script>
+      {
+        const $ = (q) => document.querySelector(q),
+          copie = (x) => JSON.parse(JSON.stringify(x));
+        let etat = {
+          ab: { A: copie(M.EX.neutre.b), B: copie(M.EX.pendule.b) },
+          cur: 'A',
+          tests: {},
+          records: {},
+          combat: null,
+          passe: [],
+        };
+        let choix = null,
+          vise = null;
+        const cle = (b) => JSON.stringify([M.SLOTS.map(([s]) => b.eq[s] || 0), b.forge]) + [...b.sorts].sort();
+        const bld = () => etat.ab[etat.cur],
+          autre = () => (etat.cur === 'A' ? 'B' : 'A');
+        const signe = (v) => (v > 0 ? '+' : '') + v;
+        const txtStats = (st) =>
+          Object.entries(st)
+            .map(([k, v]) => `<span class="${v < 0 ? 'moins' : ''}">${signe(v)} ${M.STATS[k]}</span>`)
+            .join(', ');
+        const majeurs = (b) => M.SLOTS.filter(([s]) => b.eq[s] && M.item(b.eq[s]).fx).length;
+        const descItem = (i) =>
+          [
+            i.fx ? `<span class="maj">Majeur.</span> ${i.txt}` : '',
+            txtStats(i.st),
+            i.set ? `Panoplie ${M.SETS[i.set].n}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ');
+
+        function vueBuild() {
+          const b = bld(),
+            s = M.calcul(b),
+            s2 = M.calcul(etat.ab[autre()]);
+          const ec = (k) => {
+            const d = s[k] - s2[k];
+            return d ? `<span class="${d > 0 ? 'plus' : 'moins'}">${signe(d)}</span>` : '';
+          };
+          const res = (x) => {
+            const t = etat.tests[cle(etat.ab[x])];
+            return t ? `${t.t1} au tour 1, ${t.t3 ?? '?'} en 3 tours` : 'pas encore essayé';
+          };
+          const st = [
+            ['pa', 'PA'],
+            ['pm', 'PM'],
+            ['po', 'Portée'],
+            ['pv', 'PV'],
+            ['pui', '% dégâts'],
+            ['do', 'Par coup'],
+            ['mel', '% contact'],
+            ['dis', '% distance'],
+          ];
+          $('#build').innerHTML = `<h1>Le Banc d'essai</h1>
+  <p class="mut">Prototype. La question : après un combat, as-tu envie de retourner modifier ton build ?</p>
+  <div class="row">${['A', 'B'].map((x) => `<button data-a="cur" data-v="${x}" class="${x === etat.cur ? 'on' : ''}" aria-pressed="${x === etat.cur}"><b>Build ${x}</b><br><small>${res(x)}</small></button>`).join('')}</div>
+  <div class="stats">${st.map(([k, n], i) => `<div class="${i < 4 ? 'gros' : ''}"><b>${s[k]}</b>${n} ${ec(k)}</div>`).join('')}</div>
+  <p class="mut">Écarts affichés par rapport au build ${autre()}. Résistance : ${s.res} %. PA limités à 12, PM à 6.</p>
+  <div class="row"><button data-a="copie">Copier ${etat.cur} dans ${autre()}</button><button data-a="exemples">Charger un exemple</button></div>
+  <h2>Équipement</h2><div class="list">${M.SLOTS.map(([k, n]) => {
+    const i = b.eq[k] && M.item(b.eq[k]);
+    return `<button class="slot" data-a="slot" data-v="${k}"><span class="mut">${n}</span><span>${i ? `<b>${i.n}</b><small>${descItem(i)}</small>` : 'Vide'}</span></button>`;
+  }).join('')}</div>
+  <h2>Panoplies</h2>${Object.entries(M.SETS)
+    .map(
+      ([k, p]) =>
+        `<p><b>${p.n}, ${s.sets[k] || 0} pièce${s.sets[k] > 1 ? 's' : ''}</b><br><small>${p.b.map(([n, , t]) => `<span class="${(s.sets[k] || 0) >= n ? 'plus' : ''}">${(s.sets[k] || 0) >= n ? '✓ ' : ''}${n} : ${t}</span>`).join(' · ')}</small></p>`,
+    )
+    .join('')}
+  <h2>Forge : un seul dépassement</h2><div class="row">${Object.entries(M.FORGE)
+    .map(
+      ([k, f]) =>
+        `<button data-a="forge" data-v="${k}" class="${b.forge === k ? 'on' : ''}" aria-pressed="${b.forge === k}">${f.n}</button>`,
+    )
+    .join('')}</div>
+  <h2>Sorts : ${b.sorts.length} sur 7</h2>
+  <p class="mut">Dégâts calculés avec ce build, sans Élan ni Dette.</p>
+  ${[
+    ['E', "École de l'Élan", 'Chaque case parcourue donne 1 Élan. Il se perd à la fin du tour.'],
+    ['D', 'École de la Dette', `À la fin de ton tour, tu paies ${s.taux} % de ta Dette en PV.`],
+  ]
+    .map(
+      ([e, n, d]) =>
+        `<p style="margin-top:14px"><b>${n}</b><br><small>${d}</small></p><div class="list">${M.SORTS.filter(
+          (x) => x.ec === e,
+        )
+          .map((x) => {
+            const on = b.sorts.includes(x.id);
+            return `<button data-a="sort" data-v="${x.id}" class="s${e} ${on ? 'on' : ''}" aria-pressed="${on}" ${!on && b.sorts.length >= 7 ? 'disabled' : ''}><b>${on ? '✓ ' : ''}${x.n}, ${x.pa} PA${x.base ? `, ${valeur(s, x)} dégâts` : ''}</b><small>${portee(s, x)}${x.txt}</small></button>`;
+          })
+          .join('')}</div>`,
+    )
+    .join('')}
+  <div class="bar"><div class="row"><button class="go" data-a="combat" data-v="mannequin">Essayer</button><button data-a="combat" data-v="bastion">Le Bastion${rec('bastion')}</button><button data-a="combat" data-v="jumelles">Ambre et Onyx${rec('jumelles')}</button></div></div>`;
+        }
+        const rec = (k) => (etat.records[k] ? `<br><small>record : ${etat.records[k]} tours</small>` : '');
+        const valeur = (s, x) =>
+          M.degats(s, {
+            base: x.base,
+            dist: x.r[1] > 1 ? 2 : 1,
+            elan: 0,
+            dette: 0,
+            tauxDette: 0,
+            reste: s.pa - x.pa,
+            tour: 1,
+          });
+        const portee = (s, x) => {
+          const m = x.r[1] > 1 && x.k !== 'dash' ? x.r[1] + s.po : x.r[1];
+          return (
+            (m ? `Portée ${m}. ` : '') +
+            `${x.per + (x.off ? s.lancers : 0)} par tour${x.cd ? `, relance ${x.cd}` : ''}. `
+          );
+        };
+
+        function feuille(html) {
+          $('#sheet').innerHTML =
+            `<div role="dialog" aria-modal="true">${html}<button data-a="ferme" style="width:100%;text-align:center;margin-top:10px">Fermer</button></div>`;
+          $('#sheet').hidden = false;
+          $('#sheet button').focus({ preventScroll: true });
+        }
+        function choixItem(slot) {
+          const b = bld(),
+            s = M.calcul(b);
+          feuille(
+            `<h2 style="margin-top:0">${M.SLOTS.find(([k]) => k === slot)[1]}</h2><p class="mut">2 objets majeurs au plus. Tu en as ${majeurs(b)}.</p><div class="list">${M.ITEMS.filter(
+              (i) => i.slot === slot,
+            )
+              .map((i) => {
+                const n = copie(b);
+                n.eq[slot] = i.id;
+                const t = M.calcul(n),
+                  on = b.eq[slot] === i.id;
+                const d = [...Object.keys(M.STATS)]
+                  .filter((k) => t[k] !== s[k])
+                  .map(
+                    (k) => `<span class="${t[k] > s[k] ? 'plus' : 'moins'}">${signe(t[k] - s[k])} ${M.STATS[k]}</span>`,
+                  )
+                  .join(', ');
+                return `<button data-a="equipe" data-v="${i.id}" class="${on ? 'on' : ''}" ${majeurs(n) > 2 ? 'disabled' : ''}><b>${i.n}${on ? ' (équipé)' : ''}</b><small>${descItem(i)}${on ? '' : `<br>Au total : ${d || 'mêmes stats'}`}</small></button>`;
+              })
+              .join('')}</div>`,
+          );
+        }
+
+        const PION = {
+          h: '<ellipse cx="25" cy="44" rx="14" ry="4" fill="#0004"/><path d="M12 43C11 27 17 20 25 20s14 7 13 23Z" fill="#12525f"/><path d="M25 20c8 0 14 7 13 23h-9Z" fill="#0b3a45"/><circle cx="25" cy="15" r="8" fill="#f3d3ac"/><path d="M15 16C15 6 35 4 35 16 29 11 21 11 15 16Z" fill="#ff7452"/><path d="M39 40 45 14l1 27Z" fill="#f6efe0"/>',
+          mannequin:
+            '<ellipse cx="25" cy="45" rx="13" ry="4" fill="#0004"/><path d="M23 30h4v15h-4zM8 22h34v4H8z" fill="#6b4425"/><path d="M15 17h20l-2 18H17Z" fill="#a8713e"/><path d="M26 17h9l-2 18h-7Z" fill="#8a5a2f"/><circle cx="25" cy="10" r="7" fill="#c08a52"/><circle cx="25" cy="26" r="5" fill="none" stroke="#fff3dc" stroke-width="2"/>',
+          bastion:
+            '<ellipse cx="25" cy="45" rx="20" ry="4" fill="#0005"/><path d="M6 44V16h7v5h7v-7h10v7h7v-5h7v28Z" fill="#5a6470"/><path d="M27 14h3v7h7v-5h7v28H27Z" fill="#414a55"/><path d="M14 26h8v4h-8zM28 26h8v4h-8z" fill="#ff7452"/><path d="M17 36h16v8H17z" fill="#262d35"/>',
+          ambre:
+            '<ellipse cx="25" cy="45" rx="13" ry="4" fill="#0004"/><path d="M25 4 40 20 34 44H16L10 20Z" fill="#c9520f"/><path d="M25 4 40 20 34 44h-9Z" fill="#96370a"/><path d="M25 4 10 20l15 4Z" fill="#f08a35"/><circle cx="20" cy="29" r="2.5" fill="#fff"/><circle cx="30" cy="29" r="2.5" fill="#fff"/>',
+          onyx: '<ellipse cx="25" cy="45" rx="13" ry="4" fill="#0004"/><path d="M25 4 40 20 34 44H16L10 20Z" fill="#37304d"/><path d="M25 4 40 20 34 44h-9Z" fill="#201b30"/><path d="M25 4 10 20l15 4Z" fill="#675c88"/><path d="M17 28h7M27 28h7" stroke="#fff" stroke-width="3"/>',
+        };
+        function ouvrir(boss) {
+          if (boss) {
+            etat.combat = M.creer(copie(bld()), boss);
+            etat.passe = [];
+          }
+          choix = vise = null;
+          $('#build').hidden = true;
+          $('#combat').hidden = false;
+          $('#combat').innerHTML =
+            `<div class="hud" id="hud"></div><div class="foes" id="foes"></div><div class="intent" id="intent"></div><div id="plateau"><div id="cases"></div><div id="pions"></div></div><div id="sorts"></div><div class="desc" id="desc"></div><div class="row" id="cmd"></div>`;
+          scrollTo(0, 0);
+          vueCombat();
+        }
+        function vueCombat(avant) {
+          const e = etat.combat,
+            h = e.h,
+            s = choix && M.sort(choix),
+            ch = M.champ(e, h, h.pm);
+          $('#hud').innerHTML =
+            `<span><b>${h.hp}</b>/${e.s.pv} PV${h.morat ? ' (moratoire)' : ''}</span><span><b style="color:var(--sable)">${h.pa}</b> PA</span><span><b style="color:var(--bon)">${h.pm}</b> PM</span><span style="color:var(--elan)"><b>${h.elan}</b> Élan</span><span style="color:var(--dette)"><b>${h.dette}</b> Dette</span><div style="flex:1 0 100%"><div class="vie"><i style="width:${(h.hp / e.s.pv) * 100}%"></i></div></div>`;
+          $('#foes').innerHTML = e.foes
+            .map(
+              (f) =>
+                `<div class="foe">${f.t === 'mannequin' ? `Dégâts infligés : <b>${e.lignes.reduce((t, l) => t + l.inf, 0)}</b> (ce tour ${e.lignes.at(-1).inf})` : `${f.n} <b>${f.hp}</b> / ${f.pv}<div class="vie"><i style="width:${(f.hp / f.pv) * 100}%"></i></div>`}</div>`,
+            )
+            .join('');
+          $('#intent').textContent = `Tour ${e.tour}. ${M.intention(e)}`;
+          let apres = null;
+          if (vise) apres = M.jouer(e, vise);
+          let c = '';
+          const danger = e.boss === 'bastion' && M.secousse(e.tour);
+          for (let y = 0; y < M.L; y++)
+            for (let x = 0; x < M.L; x++) {
+              const k = [];
+              const v = ch[x + ',' + y],
+                mur = e.murs.some(([a, b]) => a === x && b === y);
+              if (mur) k.push('mur');
+              else if (s) {
+                if (M.cible(e, s, x, y)) k.push('cib');
+                else if (M.aPortee(e, s, x, y)) k.push('por');
+              } else if (v && v.n) k.push('dep');
+              if (danger && !mur && M.dist(e.foes[0], { x, y }) <= 3) k.push('dan');
+              if (vise && vise.x === x && vise.y === y) k.push('sel');
+              c += `<button data-a="case" data-x="${x}" data-y="${y}" class="${k.join(' ')}" aria-label="colonne ${x + 1}, ligne ${y + 1}${mur ? ', mur' : ''}"></button>`;
+            }
+          $('#cases').innerHTML = c;
+          for (const p of [{ id: 'h', t: 'h', ...h }, ...e.foes]) {
+            let el = document.getElementById('p-' + p.id);
+            if (!el) {
+              $('#pions').insertAdjacentHTML(
+                'beforeend',
+                `<div class="pion" id="p-${p.id}"><svg viewBox="0 0 50 50" aria-hidden="true">${PION[p.t]}</svg></div>`,
+              );
+              el = document.getElementById('p-' + p.id);
+            }
+            el.style.left = (p.x / M.L) * 100 + '%';
+            el.style.top = (p.y / M.L) * 100 + '%';
+            el.classList.toggle('mort', p.hp <= 0);
+            el.querySelectorAll('em').forEach((x) => x.remove());
+            const pv = (z) => (p.id === 'h' ? z.h.hp : z.foes.find((f) => f.id === p.id).hp);
+            const d = apres ? pv(apres) - p.hp : avant ? p.hp - pv(avant) : 0;
+            if (d)
+              el.insertAdjacentHTML(
+                'beforeend',
+                `<em class="${d > 0 ? 'soin' : ''} ${apres ? '' : 'vol'}">${signe(d)}</em>`,
+              );
+          }
+          $('#sorts').innerHTML = e.build.sorts
+            .map((id) => {
+              const x = M.sort(id),
+                non = M.refus(e, x);
+              return `<button data-a="arme" data-v="${id}" class="s${x.ec} ${id === choix ? 'on' : ''}" aria-pressed="${id === choix}" aria-label="${x.n}, ${x.pa} PA" ${non ? 'style="opacity:.5"' : ''}><b>${x.pa}</b>${x.ab}</button>`;
+            })
+            .join('');
+          let d = e.msg ? `<b>${e.msg}</b><br>` : '';
+          if (vise)
+            d = `<b>Touche encore la case pour confirmer.</b> Après : ${apres.h.pa} PA, ${apres.h.pm} PM, ${apres.h.elan} Élan, ${apres.h.dette} Dette.`;
+          else if (s)
+            d = `<b>${s.n}</b>, ${s.pa} PA. ${portee(e.s, s)}${s.txt}${M.refus(e, s) ? ` <span class="moins">${M.refus(e, s)}</span>` : s.r[1] === 0 ? ' Touche ton héros.' : ''}`;
+          else d += 'Touche une case bleutée pour bouger, ou choisis un sort.';
+          $('#desc').innerHTML = d;
+          const m = e.boss === 'mannequin';
+          $('#cmd').innerHTML =
+            `${m ? `<button data-a="annule" ${etat.passe.length ? '' : 'disabled'}>Annuler</button>` : ''}<button data-a="quitte">${m ? 'Bilan' : 'Abandonner'}</button><button class="go" data-a="fin">Finir le tour</button>`;
+          if (e.fin) bilan();
+        }
+        function agir(a) {
+          const e = etat.combat,
+            n = M.jouer(e, a);
+          if (n === e) return;
+          etat.passe.push(e);
+          etat.combat = n;
+          choix = vise = null;
+          if (n.boss === 'mannequin') {
+            const l = n.lignes,
+              k = cle(n.build);
+            if (l.length === 2 && a.t === 'fin') etat.tests[k] = { ...etat.tests[k], t1: l[0].inf };
+            if (l.length === 4 && a.t === 'fin') etat.tests[k] = { t1: l[0].inf, t3: l[0].inf + l[1].inf + l[2].inf };
+          }
+          if (n.fin === 'victoire') etat.records[n.boss] = Math.min(etat.records[n.boss] || 99, n.tour);
+          vueCombat(e);
+        }
+        function bilan() {
+          const e = etat.combat,
+            tot = e.lignes.reduce((t, l) => t + l.inf, 0),
+            par = {};
+          for (const h of e.hits) par[h.sid] = (par[h.sid] || 0) + h.eff;
+          const ap = M.apports(e).filter((x) => x.v),
+            pa = e.lignes.reduce((t, l) => t + l.pa, 0),
+            t3 = e.lignes.slice(0, 3).reduce((t, l) => t + l.inf, 0);
+          const m = e.boss === 'mannequin',
+            titre =
+              e.fin === 'victoire'
+                ? `Victoire en ${e.tour} tour${e.tour > 1 ? 's' : ''}`
+                : m
+                  ? e.fin === 'défaite'
+                    ? `Tu as tenu ${e.tour} tours`
+                    : 'Bilan du mannequin'
+                  : e.fin === 'arrêt'
+                    ? 'Combat abandonné'
+                    : `Défaite au tour ${e.tour}`;
+          const reste =
+            !m && e.fin !== 'victoire' ? ` Il restait ${e.foes.map((f) => `${f.hp} PV à ${f.n}`).join(' et ')}.` : '';
+          feuille(`<h1>${titre}</h1><p>${tot} dégâts au total, ${e.lignes[0].inf} au tour 1${e.lignes.length >= 3 ? `, ${t3} sur 3 tours` : ''}.${reste} ${pa ? `${pa} PA inutilisés.` : ''}</p>${e.msg ? `<p class="mut">${e.msg}</p>` : ''}
+  <div class="row"><button class="go" data-a="retour">Modifier le build</button><button data-a="combat" data-v="${e.boss}">Recommencer</button></div>
+  <h2>Tour par tour</h2><table><tr><th>Tour</th><th>Infligés</th><th>PV perdus</th><th>PA restants</th></tr>${e.lignes
+    .filter((l, i) => i < e.lignes.length - 1 || e.fin !== 'arrêt' || l.inf)
+    .map((l, i) => `<tr><td>${i + 1}</td><td>${l.inf}</td><td>${l.sub}</td><td>${l.pa}</td></tr>`)
+    .join('')}</table>
+  <h2>Dégâts par sort</h2><table>${
+    Object.entries(par)
+      .sort((a, b) => b[1] - a[1])
+      .map(
+        ([k, v]) => `<tr><td>${M.sort(k).n}</td><td>${v}</td><td>${tot ? Math.round((v / tot) * 100) : 0} %</td></tr>`,
+      )
+      .join('') || '<tr><td>Aucun</td></tr>'
+  }</table>
+  <h2>Apport de chaque objet</h2><p class="mut">Dégâts en plus, à sorts identiques. Les PA, les PM et l'Élan qu'un objet te donne ne sont pas comptés.</p><table>${ap.map((x) => `<tr><td>${x.n}</td><td>${signe(x.v)}</td></tr>`).join('') || '<tr><td>Aucun bonus de dégâts direct</td></tr>'}</table>`);
+          $('#sheet [data-a=ferme]').remove();
+        }
+        function maison() {
+          etat.combat = null;
+          $('#sheet').hidden = true;
+          $('#combat').hidden = true;
+          $('#build').hidden = false;
+          vueBuild();
+          scrollTo(0, 0);
+        }
+
+        const ACT = {
+          cur: (v) => {
+            etat.cur = v;
+            vueBuild();
+          },
+          copie: () => {
+            etat.ab[autre()] = copie(bld());
+            vueBuild();
+          },
+          exemples: () =>
+            feuille(
+              `<h2 style="margin-top:0">Exemples</h2><p class="mut">Remplace le build ${etat.cur}. Aucun n'est optimisé : à toi de faire mieux.</p><div class="list">${Object.entries(
+                M.EX,
+              )
+                .map(([k, x]) => `<button data-a="exemple" data-v="${k}"><b>${x.n}</b><small>${x.d}</small></button>`)
+                .join('')}</div>`,
+            ),
+          exemple: (v) => {
+            etat.ab[etat.cur] = copie(M.EX[v].b);
+            $('#sheet').hidden = true;
+            vueBuild();
+          },
+          slot: choixItem,
+          equipe: (v) => {
+            bld().eq[M.item(v).slot] = v;
+            $('#sheet').hidden = true;
+            vueBuild();
+          },
+          ferme: () => {
+            $('#sheet').hidden = true;
+          },
+          forge: (v) => {
+            bld().forge = v;
+            vueBuild();
+          },
+          sort: (v) => {
+            const l = bld().sorts,
+              i = l.indexOf(v);
+            if (i >= 0) l.splice(i, 1);
+            else l.push(v);
+            vueBuild();
+          },
+          combat: (v) => {
+            $('#sheet').hidden = true;
+            ouvrir(v);
+          },
+          retour: maison,
+          arme: (v) => {
+            choix = choix === v ? null : v;
+            vise = null;
+            vueCombat();
+          },
+          case: (_, d) => {
+            const x = +d.x,
+              y = +d.y,
+              e = etat.combat;
+            if (vise && vise.x === x && vise.y === y) return agir(vise);
+            const a = choix ? { t: 'sort', id: choix, x, y } : { t: 'bouge', x, y };
+            vise = M.jouer(e, a) === e ? null : a;
+            vueCombat();
+          },
+          fin: () => agir({ t: 'fin' }),
+          quitte: () => agir({ t: 'arret' }),
+          annule: () => {
+            if (etat.passe.length) {
+              etat.combat = etat.passe.pop();
+              choix = vise = null;
+              vueCombat();
+            }
+          },
+        };
+        document.addEventListener('click', (ev) => {
+          if (ev.target.id === 'sheet' && !etat.combat?.fin) return ACT.ferme();
+          const b = ev.target.closest('[data-a]');
+          if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v, b.dataset);
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && !etat.combat?.fin) ACT.ferme();
+        });
+        const depart = (d) => {
+          if (d && d.ab) etat = d;
+          if (etat.combat) ouvrir();
+          else vueBuild();
+        };
+        window.claude?.hot?.snapshot(() => etat);
+        if (window.claude?.hot?.ready) window.claude.hot.ready(depart);
+        else depart(window.claude?.hot?.data);
+      }
+    </script>
+  </body>
+</html>
