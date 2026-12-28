@@ -6,7 +6,7 @@
     <title>Le Terrarium</title>
     <meta
       name="claude:search"
-      content="Prototype jouable d'un roguelite de builds, en français. On prépare un bocal avec trois espèces et une réserve, on traverse trois saisons en ajoutant espèces et mutations, puis on affronte une moisissure. Bocal illustré sur fond vert sombre. Simulation d'écosystème, deckbuilding, terrarium."
+      content="Prototype jouable d'un roguelite de builds, en français. Dans un atelier, on dépense un budget de sève en espèces, greffes et liens, avec un essai immédiat, puis on traverse trois saisons en ajoutant espèces et mutations, puis on affronte une moisissure. Bocal illustré sur fond vert sombre. Simulation d'écosystème, deckbuilding, terrarium."
     />
     <style>
       :root {
@@ -174,14 +174,6 @@
         font-size: 15px;
         padding: 0 4px;
       }
-      .masse {
-        position: relative;
-        height: 10px;
-        background: #0d2115;
-        border-radius: 5px;
-        overflow: hidden;
-        margin: 3px 0 6px;
-      }
       .masse i {
         position: absolute;
         inset: 0 auto 0 0;
@@ -195,9 +187,13 @@
         width: 3px;
         background: var(--lichen);
       }
+      .masse span {
+        position: relative;
+        padding-left: 8px;
+        font-weight: 700;
+      }
       #bocal {
         position: relative;
-        height: clamp(150px, 100dvh - 456px, 300px);
         border-radius: 34px 34px 26px 26px;
         overflow: hidden;
         border: 4px solid #cfe9dc99;
@@ -236,48 +232,6 @@
           margin-top: -7px;
         }
       }
-      .stock {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 3px;
-        margin: 6px 0;
-        text-align: center;
-        font-size: 13px;
-        color: var(--mut);
-      }
-      .stock b {
-        display: block;
-        font-size: 17px;
-        line-height: 1.1;
-        color: var(--ink);
-      }
-      .pop {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px;
-      }
-      .pop button {
-        display: grid;
-        grid-template-columns: 28px 1fr;
-        gap: 6px;
-        align-items: center;
-        padding: 2px 6px;
-        font-size: 13px;
-        line-height: 1.2;
-      }
-      .pop svg {
-        width: 28px;
-        height: 28px;
-      }
-      .pop b {
-        font-size: 15px;
-      }
-      .note {
-        min-height: 40px;
-        font-size: 14px;
-        line-height: 1.35;
-        padding: 4px;
-      }
       .etapes {
         display: flex;
         gap: 4px;
@@ -290,9 +244,6 @@
         padding: 6px 4px;
         text-align: center;
         font-size: 13px;
-      }
-      .etapes .on {
-        background: var(--lichen);
       }
       .jours {
         display: flex;
@@ -332,6 +283,476 @@
       ol li b {
         color: var(--lichen);
       }
+      .masse {
+        position: relative;
+        height: 10px;
+        background: #0d2115;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 3px 0 6px;
+      }
+      main.saison {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .scene {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      #bocal {
+        flex: 1;
+        min-height: 130px;
+        max-height: 420px;
+      }
+      .lien small b,
+      .list small b {
+        display: inline;
+      }
+      .bete {
+        cursor: pointer;
+      }
+      .flot {
+        position: absolute;
+        transform: translate(-50%, -130%);
+        background: #24560f;
+        color: #fff;
+        font: 800 15px/1.2 system-ui;
+        border-radius: 7px;
+        padding: 1px 6px;
+        pointer-events: none;
+        animation: flot 1.1s forwards;
+        z-index: 1;
+      }
+      .flot.moinsf {
+        background: #8a2410;
+      }
+      @keyframes flot {
+        to {
+          transform: translate(-50%, -210%);
+        }
+      }
+      .stock {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 3px;
+        margin: 4px 0;
+      }
+      .stock button {
+        padding: 3px 1px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.15;
+        color: var(--mut);
+      }
+      .stock b {
+        display: block;
+        font-size: 17px;
+        color: var(--ink);
+      }
+      .stock span {
+        display: block;
+      }
+      .phases {
+        display: flex;
+        gap: 3px;
+        margin: 6px 0 2px;
+      }
+      .phases span {
+        flex: 1;
+        text-align: center;
+        font-size: 13px;
+        color: var(--mut);
+        background: #0d2115;
+        border-radius: 6px;
+        padding: 2px 0;
+      }
+      .phases .on {
+        background: var(--lichen);
+        color: #25290a;
+        font-weight: 700;
+      }
+      .pop {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+      }
+      .pop button {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 6px;
+        align-items: center;
+        padding: 2px 6px;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+      .pop svg {
+        width: 28px;
+        height: 28px;
+      }
+      .pop b {
+        font-size: 15px;
+      }
+      .mut2 {
+        color: var(--mut);
+      }
+      .note {
+        min-height: 42px;
+        font-size: 14px;
+        line-height: 1.35;
+        padding: 3px 4px;
+      }
+      .cmd {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .cmd button {
+        text-align: center;
+        padding: 6px;
+      }
+      .deux {
+        grid-column: span 2;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 14px 0 6px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1px 10px;
+        margin: 6px 0;
+        font-size: 14px;
+      }
+      dt {
+        color: var(--mut);
+      }
+      dd {
+        margin: 0;
+      }
+      #bulle {
+        position: fixed;
+        z-index: 9;
+        width: 310px;
+        max-width: calc(100vw - 16px);
+        background: #0a1a10;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 1.4;
+        pointer-events: none;
+        box-shadow: 0 6px 24px #0009;
+      }
+      #bulle p {
+        margin: 5px 0 0;
+      }
+      .flux {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+        font-size: 14px;
+      }
+      .flux li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 2px 0;
+      }
+      .jourj {
+        font-size: 14px;
+        margin: 4px 0;
+        color: var(--ink);
+      }
+      .det > div {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--bg3);
+      }
+      .det svg {
+        width: 36px;
+        height: 36px;
+      }
+      .ress {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+      .etapes .on {
+        background: var(--lichen);
+      }
+      .jours span {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .jours i {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 2px solid var(--lichen);
+      }
+      ol li {
+        grid-template-columns: 62px 1fr;
+      }
+      ol li span b {
+        color: inherit;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      header h1 {
+        margin: 0;
+      }
+      .onglets,
+      .tri {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .onglets button,
+      .tri button {
+        text-align: center;
+        padding: 5px;
+      }
+      .onglets small,
+      .tri small {
+        display: block;
+        line-height: 1.1;
+      }
+      .onglets i {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+      }
+      .seve {
+        margin: 12px 0;
+      }
+      .seve > div {
+        display: flex;
+        gap: 2px;
+        margin-top: 4px;
+      }
+      .seve i {
+        flex: 1;
+        height: 12px;
+        border-radius: 3px;
+        background: #0d2115;
+      }
+      .seve .plein {
+        background: var(--lichen);
+      }
+      .seve .trop {
+        background: var(--rouge);
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+      }
+      .duo small,
+      .duo b {
+        display: block;
+      }
+      .cartes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 10px;
+      }
+      .carte {
+        background: #0d2115;
+        border-radius: 14px;
+        padding: 8px;
+        display: grid;
+        gap: 5px;
+      }
+      .tete {
+        display: grid;
+        grid-template-columns: 44px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        background: none;
+        padding: 2px 4px;
+      }
+      .tete svg {
+        width: 44px;
+        height: 44px;
+      }
+      .tete b,
+      .tete small {
+        display: block;
+      }
+      .tete .prix {
+        background: var(--lichen);
+        color: #25290a;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .creux {
+        background: none;
+        box-shadow: inset 0 0 0 2px var(--bg3);
+        color: var(--mut);
+        text-align: center;
+      }
+      .grand {
+        min-height: 96px;
+      }
+      .pose {
+        background: var(--bg3);
+      }
+      .lien {
+        display: grid;
+        grid-template-columns: 86px 1fr 44px;
+        gap: 10px;
+        align-items: center;
+        background: #0d2115;
+        border-radius: 12px;
+        padding: 8px;
+      }
+      .lien button {
+        text-align: center;
+        padding: 0;
+      }
+      .fl {
+        display: flex;
+        align-items: center;
+      }
+      .fl svg {
+        width: 34px;
+        height: 34px;
+      }
+      .puces {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .puces button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+      }
+      .puces svg {
+        width: 30px;
+        height: 30px;
+      }
+      .gros {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        font-size: 14px;
+        line-height: 1.3;
+      }
+      .gros > b {
+        font-size: 46px;
+        line-height: 1;
+      }
+      .evol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+      }
+      .evol div {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .evol svg {
+        width: 28px;
+        height: 28px;
+      }
+      .bal > div {
+        display: grid;
+        grid-template-columns: 62px 1fr 92px;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        padding: 3px 0;
+      }
+      .bal > div > :last-child {
+        text-align: right;
+      }
+      .bal i {
+        display: block;
+        height: 6px;
+        border-radius: 3px;
+        margin: 2px 0;
+      }
+      .bal .p {
+        background: var(--bon);
+      }
+      .bal .m {
+        background: var(--rouge);
+      }
+      .list button small {
+        display: block;
+      }
+      @media (min-width: 860px) {
+        main.atelier {
+          max-width: 1180px;
+        }
+        .cols {
+          display: grid;
+          grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+          gap: 32px;
+          align-items: start;
+        }
+        .labo {
+          background: #0d2115;
+          border-radius: 18px;
+          padding: 16px;
+        }
+        .labo h2:first-child {
+          margin-top: 0;
+        }
+        .mob {
+          display: none;
+        }
+        .bar > div {
+          max-width: 420px;
+        }
+        main.saison {
+          min-height: 0;
+          max-width: 1180px;
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+          gap: 24px;
+          padding-top: 20px;
+          align-items: start;
+        }
+        main.saison #bocal {
+          flex: none;
+          max-height: none;
+          height: min(560px, 100dvh - 130px);
+        }
+        .pop {
+          gap: 6px;
+        }
+        .pop button {
+          min-height: 56px;
+          font-size: 14px;
+          padding: 6px 10px;
+        }
+        .note {
+          font-size: 16px;
+          min-height: 52px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         * {
           animation: none !important;
@@ -343,6 +764,7 @@
   <body>
     <main id="vue"></main>
     <div id="sheet" hidden></div>
+    <div id="bulle" role="tooltip" hidden></div>
     <script id="moteur">
       // Prototype jetable. Moteur pur : simulation sans DOM ; seul le tirage des choix utilise une graine.
       const T = (() => {
@@ -592,20 +1014,22 @@
             n: 'Bocal haut',
             places: 8,
             cap: 260,
+            seve: 20,
             eau: 10,
             lum: 10,
             nat: 1,
-            txt: '8 espèces, 260 de masse au plus. 10 eau et 10 lumière par jour.',
+            txt: '20 sève à dépenser. 8 espèces, 260 de masse au plus. 10 eau et 10 lumière par jour.',
           },
           {
             id: 'fiole',
             n: 'Fiole vive',
             places: 5,
             cap: 200,
+            seve: 18,
             eau: 9,
             lum: 9,
             nat: 1.3,
-            txt: '5 espèces, 200 de masse au plus. 9 eau et 9 lumière par jour, mais 30 % de naissances en plus.',
+            txt: '18 sève à dépenser. 5 espèces, 200 de masse au plus. 9 eau et 9 lumière par jour, mais 30 % de naissances en plus.',
           },
         ];
         const OUTILS = [
@@ -614,6 +1038,150 @@
           { id: 'loupe', n: 'Loupe', txt: '+5 lumière par jour.' },
           { id: 'pince', n: 'Pince longue', txt: "Chaque jour, l'envahisseur perd 2 de force." },
         ];
+        // Greffes : posées avant la partie, toujours avec une contrepartie.
+        const GREFFES = [
+          {
+            id: 'racines',
+            n: 'Racines profondes',
+            c: 2,
+            bon: 'Mange 40 % de moins',
+            mal: 'naissances -25 %',
+            f: (s) => {
+              s.need *= 0.6;
+              s.nat *= 0.75;
+            },
+          },
+          {
+            id: 'estomac',
+            n: 'Second estomac',
+            c: 2,
+            bon: 'Quand son repas manque, mange des morts à la place',
+            mal: 'naissances -20 %',
+            f: (s) => {
+              s.estomac = 1;
+              s.nat *= 0.8;
+            },
+          },
+          {
+            id: 'panique',
+            n: 'Ponte de panique',
+            c: 2,
+            bon: 'La faim ne réduit plus ses naissances',
+            mal: '5 % de morts en plus par jour',
+            f: (s) => {
+              s.panique = 1;
+              s.mort += 0.05;
+            },
+          },
+          {
+            id: 'sommeil',
+            n: 'Hibernation',
+            c: 2,
+            bon: 'La faim ne la tue plus',
+            mal: 'naissances -15 %',
+            f: (s) => {
+              s.sommeil = 1;
+              s.nat *= 0.85;
+            },
+          },
+          {
+            id: 'chair',
+            n: 'Chair riche',
+            c: 1,
+            bon: 'Chaque mort en laisse deux à manger',
+            mal: 'masse -10 %',
+            f: (s) => {
+              s.chair = 1;
+              s.taille *= 0.9;
+            },
+          },
+          {
+            id: 'carapace',
+            n: 'Carapace',
+            c: 2,
+            bon: 'Deux fois moins mangée, même par la Moisissure',
+            mal: 'naissances -15 %',
+            f: (s) => {
+              s.carapace = 1;
+              s.nat *= 0.85;
+            },
+          },
+          {
+            id: 'geant',
+            n: 'Gigantisme',
+            c: 3,
+            bon: 'Masse +70 %',
+            mal: 'mange 40 % de plus',
+            f: (s) => {
+              s.taille *= 1.7;
+              s.need *= 1.4;
+            },
+          },
+          {
+            id: 'nuee',
+            n: 'Nuée',
+            c: 2,
+            bon: 'Naissances +50 %',
+            mal: 'masse -30 %',
+            f: (s) => {
+              s.nat *= 1.5;
+              s.taille *= 0.7;
+            },
+          },
+          {
+            id: 'suint',
+            n: 'Suintement',
+            c: 3,
+            bon: 'Produit 0,25 eau par individu',
+            mal: '4 % de morts en plus par jour',
+            f: (s) => {
+              s.prod = { ...s.prod, eau: (s.prod.eau || 0) + 0.25 };
+              s.mort += 0.04;
+            },
+          },
+          {
+            id: 'epines',
+            n: 'Épines',
+            c: 2,
+            bon: 'Chaque individu retire 0,08 de force à la Moisissure par jour',
+            mal: 'mange 20 % de plus',
+            f: (s) => {
+              s.epines = 1;
+              s.need *= 1.2;
+            },
+          },
+        ];
+        // Liens : relient deux espèces de départ, de A vers B.
+        const LIENS = [
+          { id: 'relais', n: 'Relais', c: 3, txt: 'Chaque mort de A fait naître 0,25 B.' },
+          { id: 'cadence', n: 'Cadence', c: 2, txt: 'Les jours où A a bien mangé, B a 40 % de naissances en plus.' },
+          { id: 'rempart', n: 'Rempart', c: 2, txt: 'Tout ce qui devrait manger B mange A à la place.' },
+          {
+            id: 'nourrice',
+            n: 'Nourrice',
+            c: 2,
+            txt: 'Quand B manque de nourriture, elle mange des A pour compenser (15 % de A par jour au plus).',
+          },
+        ];
+        const TAILLES = [
+          { n: 'Petite', m: 0.5, c: -1 },
+          { n: 'Normale', m: 1, c: 0 },
+          { n: 'Grande', m: 2, c: 2 },
+        ];
+        const COUT = {
+          mousse: 2,
+          fougere: 2,
+          champi: 2,
+          fossoyeur: 3,
+          puceron: 2,
+          ouvriere: 3,
+          mante: 4,
+          crapaud: 4,
+          colosse: 4,
+          ver: 3,
+          luciole: 3,
+          ephemere: 2,
+        };
         const SAISONS = [
           { id: 'pluie', n: 'Pluie douce', txt: '+4 eau par jour.', eau: 4 },
           { id: 'floraison', n: 'Floraison', txt: '+4 nectar par jour.', nectar: 4 },
@@ -629,14 +1197,25 @@
           force: 40,
           txt: "Mange tous les morts et grossit d'autant. Dévore ton espèce la plus nombreuse. Sans morts à manger, elle rétrécit de 15 % par jour.",
         };
-        const CIBLES = [45, 80, 115, 130];
+        const CIBLES = [55, 95, 130, 145];
         const JOURS = 10;
         const PLAFOND = 60;
         const esp = (id) => ESPECES.find((x) => x.id === id);
         const outil = (id) => OUTILS.find((x) => x.id === id);
         const bocal = (id) => BOCAUX.find((x) => x.id === id);
         // Espèce telle que modifiée par ses mutations.
-        const vraie = (p, id) => Object.assign({}, esp(id), ...(p.muts[id] || []).map((i) => esp(id).muts[i][2]));
+        function vraie(p, id) {
+          const s = Object.assign({}, esp(id), ...(p.muts[id] || []).map((i) => esp(id).muts[i][2]));
+          for (const g of (p.greffes || {})[id] || []) greffe(g).f(s);
+          return s;
+        }
+        const greffe = (id) => GREFFES.find((g) => g.id === id);
+        const lien = (id) => LIENS.find((g) => g.id === id);
+        const effectif = (b, id) => Math.max(1, Math.round(esp(id).start * TAILLES[b.tailles[id] ?? 1].m));
+        const coutEspece = (b, id) =>
+          COUT[id] + TAILLES[b.tailles[id] ?? 1].c + (b.greffes[id] || []).reduce((t, g) => t + greffe(g).c, 0);
+        const cout = (b) =>
+          b.depart.reduce((t, id) => t + coutEspece(b, id), 0) + b.liens.reduce((t, l) => t + lien(l.t).c, 0);
         const biomasse = (p) => Object.entries(p.pop).reduce((t, [id, n]) => t + n * vraie(p, id).taille, 0);
         const places = (p) => bocal(p.bocal).places;
 
@@ -660,6 +1239,9 @@
             reserve: [...b.reserve],
             pop: {},
             muts: {},
+            greffes: JSON.parse(JSON.stringify(b.greffes)),
+            liens: b.liens.map((l) => ({ ...l })),
+            socle: {},
             proteges: {},
             stock: { eau: 10, lum: 0, nectar: 6, humus: 6, morts: 2 },
             graine,
@@ -674,7 +1256,7 @@
             resultats: [],
             phase: 'route',
           };
-          for (const id of b.depart) p.pop[id] = esp(id).start;
+          for (const id of b.depart) p.pop[id] = p.socle[id] = effectif(b, id);
           routes(p);
           return p;
         }
@@ -712,126 +1294,215 @@
         };
 
         // Un jour. Tout le monde mange ce qui est là le matin ; ce qui est produit sert le lendemain.
+        // p.bilan garde le détail et une photo du bocal après chaque étape, pour que l'interface puisse raconter la journée.
         function jour(p) {
           p.jour++;
           const st = p.stock,
             m = meteo(p, p.jour),
             ids = Object.keys(p.pop),
             E = {},
-            note = (t, g) => p.journal.push({ j: p.jour, t, g });
-          for (const id of ids) E[id] = vraie(p, id);
+            note = (t) => p.journal.push({ j: p.jour, t });
+          const B = (p.bilan = {
+            flux: {},
+            esp: {},
+            vues: [],
+            env: p.env && { avant: p.env.n, coups: {}, morts: 0, victime: null },
+          });
+          const photo = (id) => B.vues.push({ id, pop: { ...p.pop }, stock: { ...st }, env: p.env ? p.env.n : 0 });
+          const lies = (t, b) => p.liens.filter((l) => l.t === t && l.b === b && p.pop[l.a] > 0.05).map((l) => l.a);
+          for (const r in RES) B.flux[r] = { reste: st[r], ciel: m[r] || 0, conso: {}, prod: {} };
+          for (const id of ids) {
+            E[id] = vraie(p, id);
+            B.esp[id] = {
+              avant: p.pop[id],
+              besoin: p.pop[id] * E[id].need,
+              repas: 0,
+              nait: 0,
+              faim: 0,
+              age: 0,
+              froid: 0,
+              proie: {},
+            };
+          }
           for (const k in m) st[k] += m[k];
-          if (p.outils.includes('pince') && p.env) p.env.n -= 2;
+          photo('matin');
+
+          // Repas : ressources partagées selon les besoins (l'éphémère se sert d'abord).
           const avant = { ...p.pop },
-            mangeurs = {},
-            mange = {},
-            pertes = {},
-            prod = { eau: 0, lum: 0, nectar: 0, humus: 0, morts: 0 };
-          for (const id of ids) pertes[id] = { faim: 0, age: 0, froid: 0, proie: {} };
-          const ronge = {};
-          if (p.env)
-            for (const id of ids)
-              if (E[id].ronge || E[id].mord) {
-                const q = Math.min(p.env.n, avant[id] * (E[id].ronge ? 0.4 * E[id].ronge : E[id].need));
-                p.env.n -= q;
-                ronge[id] = Math.min(1, q / (avant[id] * E[id].need || 1));
-              }
-          // Ressources : partage proportionnel aux besoins (l'éphémère se sert d'abord).
-          const matin = { ...st };
+            matin = { ...st },
+            manque = {},
+            ronge = {};
+          const frappe = (qui, q) => {
+            q = Math.min(p.env.n, q);
+            p.env.n -= q;
+            B.env.coups[qui] = (B.env.coups[qui] || 0) + q;
+            return q;
+          };
+          if (p.env) {
+            if (p.outils.includes('pince')) frappe('pince', 2);
+            for (const id of ids) {
+              if (E[id].ronge || E[id].mord)
+                ronge[id] = Math.min(
+                  1,
+                  frappe(id, avant[id] * (E[id].ronge ? 0.4 * E[id].ronge : E[id].need)) / (avant[id] * E[id].need),
+                );
+              if (E[id].epines) frappe(id, avant[id] * 0.08);
+            }
+          }
+          const repas = {},
+            faut = (id) => B.esp[id].besoin * (1 - repas[id]);
+          for (const id of ids) repas[id] = ronge[id] || 0;
+          const puise = (r, l) => {
+            const besoin = l.reduce((t, id) => t + faut(id), 0),
+              f = besoin ? Math.min(1, st[r] / besoin) : 1;
+            for (const id of l) {
+              const q = faut(id) * f;
+              if (q) B.flux[r].conso[id] = (B.flux[r].conso[id] || 0) + q;
+              repas[id] += (1 - repas[id]) * f;
+            }
+            st[r] -= besoin * f;
+          };
           for (const r in RES) {
             const l = ids.filter((id) => E[id].food === r);
-            const servir = (g) => {
-              const besoin = g.reduce((t, id) => t + avant[id] * E[id].need * (1 - (ronge[id] || 0)), 0),
-                f = besoin ? Math.min(1, st[r] / besoin) : 1;
-              for (const id of g) mange[id] = (ronge[id] || 0) + (1 - (ronge[id] || 0)) * f;
-              st[r] -= besoin * f;
-              if (besoin > 1 && f < 0.7) mangeurs[r] = g;
-            };
-            servir(l.filter((id) => id === 'ephemere'));
-            servir(l.filter((id) => id !== 'ephemere'));
+            puise(
+              r,
+              l.filter((id) => id === 'ephemere'),
+            );
+            puise(
+              r,
+              l.filter((id) => id !== 'ephemere'),
+            );
           }
-          // Chasse
+          // Un individu mangé : le rempart prend la place de sa protégée.
+          const croque = (qui, x, q) => {
+            const a = lies('rempart', x)[0] || x,
+              pris = Math.min(p.pop[a], q);
+            p.pop[a] -= pris;
+            B.esp[a].proie[qui] = (B.esp[a].proie[qui] || 0) + pris;
+            return pris;
+          };
           for (const id of ids.filter((x) => E[x].food === 'plante' || E[x].food === 'insecte')) {
             let proies = ids.filter((x) => E[x].tag === E[id].food && !p.proteges[x] && p.pop[x] > 0.05);
             if (id === 'mante') proies = proies.sort((a, b) => p.pop[b] - p.pop[a]).slice(0, 1);
-            const besoin = avant[id] * E[id].need * (1 - (ronge[id] || 0)),
-              total = proies.reduce((t, x) => t + p.pop[x], 0),
-              pris = Math.min(besoin, total * 0.6);
-            for (const x of proies) {
-              const q = (pris * p.pop[x]) / total;
-              p.pop[x] -= q;
-              pertes[x].proie[id] = q;
-              if (x === 'fougere') prod.eau += q;
-              if (x === 'puceron') prod.nectar += q;
-            }
-            mange[id] = (ronge[id] || 0) + (1 - (ronge[id] || 0)) * (besoin ? pris / besoin : 1);
-            if (besoin > 0.5 && pris / besoin < 0.7) mangeurs[E[id].food] = [id];
+            const besoin = faut(id),
+              pop = { ...p.pop },
+              dispo = (x) => pop[x] * (E[x].carapace ? 0.5 : 1),
+              total = proies.reduce((t, x) => t + dispo(x), 0),
+              veut = Math.min(besoin, total * 0.6);
+            let pris = 0;
+            for (const x of proies) pris += croque(id, x, (veut * dispo(x)) / total);
+            if (besoin) repas[id] += (1 - repas[id]) * (pris / besoin);
           }
-          // Naissances, morts, production
-          const lum = matin.lum,
-            serre = Math.max(0, 1 - biomasse(p) / bocal(p.bocal).cap),
-            vit = bocal(p.bocal).nat * serre;
+          puise(
+            'morts',
+            ids.filter((id) => E[id].estomac && repas[id] < 1),
+          );
+          for (const id of ids)
+            for (const a of lies('nourrice', id))
+              if (faut(id) > 0.01 && !p.proteges[a]) {
+                const q = Math.min(faut(id), p.pop[a] * 0.15);
+                p.pop[a] -= q;
+                B.esp[a].proie[id] = (B.esp[a].proie[id] || 0) + q;
+                repas[id] += q / B.esp[id].besoin;
+              }
+          for (const id of ids) {
+            B.esp[id].repas = repas[id];
+            if (B.esp[id].besoin > 0.5 && repas[id] < 0.7) (manque[E[id].food] = manque[E[id].food] || []).push(id);
+          }
+          photo('repas');
+
+          // Naissances et morts, tous en même temps.
+          const prod = {},
+            donne = (r, id, q) => {
+              if (q > 0.001) {
+                prod[r] = (prod[r] || 0) + q;
+                B.flux[r].prod[id] = (B.flux[r].prod[id] || 0) + q;
+              }
+            };
+          const vit =
+              bocal(p.bocal).nat *
+              Math.max(
+                0,
+                1 - Object.entries(avant).reduce((t, [id, n]) => t + n * E[id].taille, 0) / bocal(p.bocal).cap,
+              ),
+            deces = {};
           for (const id of ids) {
             const s = E[id],
-              f = mange[id] ?? 1,
-              n = p.pop[id];
+              f = Math.min(1, repas[id]),
+              n = p.pop[id],
+              b = B.esp[id];
             let nat = s.nat;
             if (id === 'mousse' && matin.morts >= 3) nat *= 2;
-            if (id === 'champi' && lum < 4) nat *= 2;
+            if (id === 'champi' && matin.lum < 4) nat *= 2;
             if (id === 'ouvriere') nat = Math.min(0.5, nat + avant[id] * 0.006);
             if (id === 'ver' && ronge.ver) nat *= 3;
-            let plus = n * nat * f * vit;
-            if (id === 'fossoyeur' && avant[id] * s.need * f >= 3) plus += 2;
-            const faim = n * (1 - f) * (id === 'crapaud' ? 0.1 : 0.4),
-              age = n * s.mort,
-              froid = p.cours.gel && s.tag === 'insecte' ? n * p.cours.gel : 0;
-            const morts = Math.min(n, faim + age + froid);
-            Object.assign(pertes[id], { faim, age, froid });
-            p.pop[id] = n - morts + plus;
-            prod.morts += morts * (s.seul ? 0.3 : Math.min(1, s.taille));
-            for (const r in s.prod) prod[r] += avant[id] * s.prod[r] * f;
+            if (lies('cadence', id).some((a) => repas[a] >= 0.9)) nat *= 1.4;
+            b.nait = n * nat * (s.panique ? 1 : f) * vit + (id === 'fossoyeur' && b.besoin * f >= 3 ? 2 : 0);
+            b.faim = s.sommeil ? 0 : n * (1 - f) * (id === 'crapaud' ? 0.1 : 0.4);
+            b.age = n * s.mort;
+            b.froid = p.cours.gel && s.tag === 'insecte' ? n * p.cours.gel : 0;
+            deces[id] = Math.min(n, b.faim + b.age + b.froid);
+            donne('morts', id, deces[id] * (s.seul ? 0.3 : Math.min(1, s.taille)) * (s.chair ? 2 : 1));
+            for (const r in s.prod) donne(r, id, avant[id] * s.prod[r] * f);
+            const mange = Object.values(b.proie).reduce((t, q) => t + q, 0);
+            if (id === 'fougere') donne('eau', id, mange);
+            if (id === 'puceron') donne('nectar', id, mange);
           }
-          if (p.outils.includes('tamis')) {
-            const q = Math.min(4, st.morts);
-            st.morts -= q;
-            prod.humus += q;
-          }
-          // Envahisseur
+          for (const l of p.liens)
+            if (l.t === 'relais' && p.pop[l.a] && p.pop[l.b]) B.esp[l.b].nait += deces[l.a] * 0.25;
+          for (const id of ids) p.pop[id] += B.esp[id].nait - deces[id];
+          photo('vie');
+
           if (p.env) {
             const v = p.env;
             if (v.n >= 1) {
               const mg = st.morts;
               st.morts = 0;
+              B.env.morts = mg;
               v.n += mg * 0.35;
               if (mg < 1) v.n *= 0.85;
               const c = Object.keys(p.pop)
                 .filter((x) => !p.proteges[x])
                 .sort((a, b) => (E[b].seul ? 1e4 : 0) + p.pop[b] - (E[a].seul ? 1e4 : 0) - p.pop[a])[0];
               if (c) {
-                const q = Math.min(p.pop[c], (v.n * 0.3) / E[c].taille);
-                p.pop[c] -= q;
-                pertes[c].proie.env = q;
+                B.env.pris = croque('env', c, ((v.n * 0.3) / E[c].taille) * (E[c].carapace ? 0.5 : 1));
+                B.env.victime = lies('rempart', c)[0] || c;
               }
             }
             if (v.n < 1) {
               p.env = null;
-              note('La Moisissure grise est anéantie !', 1);
+              note('La Moisissure grise est anéantie !');
+            }
+            photo('env');
+          }
+          if (p.outils.includes('tamis')) {
+            const q = Math.min(4, st.morts);
+            if (q) {
+              st.morts -= q;
+              B.flux.morts.conso.tamis = q;
+              donne('humus', 'tamis', q);
             }
           }
           st.lum = 0;
           for (const r in prod) st[r] = Math.min(PLAFOND, st[r] + prod[r]);
+
           // Autopsie : pénuries nouvelles, chutes brutales, extinctions
-          for (const r in mangeurs) {
-            if (!(p.penuries || {})[r])
-              note(
-                `${{ eau: "L'eau manque", lum: 'La lumière manque', nectar: 'Le nectar manque', humus: "L'humus manque", morts: 'Il n’y a plus assez de morts à manger', plante: 'Il n’y a plus assez de plantes à brouter', insecte: 'Il n’y a plus assez de proies' }[r]} pour ${mangeurs[r].map((x) => esp(x).n).join(', ')}.`,
-              );
-          }
-          p.penuries = Object.fromEntries(Object.keys(mangeurs).map((r) => [r, 1]));
+          const TITRE = {
+            eau: "L'eau manque",
+            lum: 'La lumière manque',
+            nectar: 'Le nectar manque',
+            humus: "L'humus manque",
+            morts: "Il n'y a plus assez de morts à manger",
+            plante: "Il n'y a plus assez de plantes à brouter",
+            insecte: "Il n'y a plus assez de proies",
+          };
+          for (const r in manque)
+            if (!(p.penuries || {})[r]) note(`${TITRE[r]} pour ${manque[r].map((x) => esp(x).n).join(', ')}.`);
+          p.penuries = Object.fromEntries(Object.keys(manque).map((r) => [r, 1]));
           for (const id of ids) {
             const n = p.pop[id],
               a = avant[id],
-              l = pertes[id];
+              l = B.esp[id];
             const causes = [
               ['la faim', l.faim],
               ['son grand âge', l.age],
@@ -844,8 +1515,32 @@
             } else if (n < a * 0.75 && a - n >= 2)
               note(`${esp(id).n} chute de ${Math.round(a)} à ${Math.round(n)}. Cause principale : ${causes[0][0]}.`);
           }
+          photo('recolte');
           for (const id in p.proteges) if (!--p.proteges[id]) delete p.proteges[id];
+          if (p.essai) {
+            if (p.jour >= JOURS || !Object.keys(p.pop).length || (p.cours.boss && !p.env)) p.phase = 'fini';
+            return;
+          }
           if (!Object.keys(p.pop).length || p.jour >= JOURS || (p.cours.boss && !p.env)) finSaison(p);
+        }
+        // Essai à blanc d'un build pendant une saison donnée, sans geste ni amélioration.
+        function essai(b, sais) {
+          let p = creer(b, 1);
+          p.essai = 1;
+          p.routes = [
+            sais === 'grise'
+              ? BOSS
+              : SAISONS.find((s) => s.id === sais) || { id: 'neutre', n: 'Temps neutre', txt: '' },
+          ];
+          commencer(p, 0);
+          const hist = [Math.round(biomasse(p))],
+            bilans = [];
+          while (p.phase === 'saison') {
+            p = agir(p, { t: 'jour' });
+            hist.push(Math.round(biomasse(p)));
+            bilans.push(p.bilan);
+          }
+          return { p, hist, bilans };
         }
         function finSaison(p) {
           const b = Math.round(biomasse(p)),
@@ -905,7 +1600,7 @@
         }
         // Repos : les espèces affaiblies reviennent à leur effectif de départ.
         function suivant(p) {
-          for (const id in p.pop) p.pop[id] = Math.max(p.pop[id], esp(id).start);
+          for (const id in p.pop) p.pop[id] = Math.max(p.pop[id], p.socle[id] ?? esp(id).start);
           p.penuries = {};
           routes(p);
         }
@@ -940,32 +1635,41 @@
         const EX = {
           charnier: {
             n: 'Le Charnier',
-            d: 'Les éphémères meurent en masse, les fossoyeurs en vivent, les champignons suivent.',
+            d: 'Les éphémères meurent en masse, les fossoyeurs en vivent. Un relais transforme ces morts en champignons.',
             b: {
               bocal: 'haut',
-              outil: 'pipette',
+              outil: 'tamis',
               depart: ['ephemere', 'fossoyeur', 'champi'],
               reserve: ['mousse', 'fougere', 'crapaud', 'ouvriere'],
+              tailles: { ephemere: 2 },
+              greffes: { ephemere: ['chair'], champi: ['racines'], fossoyeur: ['geant'] },
+              liens: [{ t: 'relais', a: 'ephemere', b: 'champi' }],
             },
           },
           essaim: {
             n: "L'Essaim",
-            d: 'Du nectar, encore du nectar, et une foule qui se multiplie toute seule.',
+            d: 'Trois plantes sucrières pour nourrir une foule qui se multiplie toute seule.',
             b: {
               bocal: 'haut',
-              outil: 'pipette',
-              depart: ['mousse', 'ouvriere', 'fougere'],
-              reserve: ['champi', 'puceron', 'fossoyeur', 'ephemere'],
+              outil: 'loupe',
+              depart: ['mousse', 'ouvriere', 'fougere', 'champi'],
+              reserve: ['puceron', 'fossoyeur', 'ephemere', 'crapaud'],
+              tailles: { ouvriere: 2 },
+              greffes: { ouvriere: ['racines'], fougere: ['racines'], mousse: ['racines'] },
+              liens: [{ t: 'cadence', a: 'mousse', b: 'ouvriere' }],
             },
           },
           fiole: {
             n: 'La Fiole de chasse',
-            d: 'Peu d’espèces, des naissances rapides, un crapaud qui mord la Moisissure.',
+            d: "Un crapaud protégé par un rempart d'éphémères, qui mord la Moisissure.",
             b: {
               bocal: 'fiole',
               outil: 'tamis',
               depart: ['ephemere', 'crapaud', 'fougere'],
               reserve: ['fossoyeur', 'mousse', 'champi', 'mante'],
+              tailles: { ephemere: 2 },
+              greffes: { crapaud: ['racines', 'sommeil'], ephemere: ['nuee'] },
+              liens: [{ t: 'rempart', a: 'ephemere', b: 'crapaud' }],
             },
           },
         };
@@ -978,6 +1682,10 @@
           BOSS,
           CIBLES,
           JOURS,
+          GREFFES,
+          LIENS,
+          TAILLES,
+          COUT,
           EX,
           DEBUT: {
             especes: [
@@ -997,6 +1705,8 @@
           esp,
           outil,
           bocal,
+          greffe,
+          lien,
           vraie,
           biomasse,
           places,
@@ -1004,6 +1714,10 @@
           creer,
           agir,
           prevoir,
+          essai,
+          effectif,
+          coutEspece,
+          cout,
         };
       })();
     </script>
@@ -1039,9 +1753,15 @@
         };
         const dessin = (id) => `<svg viewBox="0 0 40 40" aria-hidden="true">${SVG[id]}</svg>`;
         const FOOD = { ...T.RES, plante: 'des plantes', insecte: 'des insectes' };
-        const nb = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+        const nb = (x) => String(Math.round(x * 100) / 100).replace('.', ','),
+          un = (x) => nb(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+        const signe = (x) => (x > 0 ? '+' : '') + x,
+          pl = (n, s = 's') => (n > 1 ? s : '');
+        const nom = (id) => ({ tamis: 'Tamis', pince: 'Pince longue', env: 'La Moisissure' })[id] || T.esp(id).n;
         let etat = {
-          build: copie(T.EX.charnier.b),
+          builds: [T.EX.charnier.b, T.EX.essaim.b, T.EX.fiole.b].map(copie),
+          slot: 0,
+          meteo: 'neutre',
           coll: { especes: [...T.DEBUT.especes], outils: [...T.DEBUT.outils] },
           piste: 'colosse',
           essais: 0,
@@ -1049,53 +1769,238 @@
           butin: null,
           record: 0,
           alertes: [],
+          alerte: '',
+          vite: false,
         };
-        let minuterie = null;
+        let marche = false,
+          anim = null,
+          horloge = null,
+          brouillon = null,
+          ref = null;
+        const bld = () => etat.builds[etat.slot];
         const lootNom = (id) => (T.esp(id) || T.outil(id)).n;
         const aDebloquer = () => T.BUTIN.filter((id) => ![...etat.coll.especes, ...etat.coll.outils].includes(id));
+        const vide = { muts: {}, greffes: {}, liens: [] };
 
-        function fiche(s) {
-          const prod = Object.entries(s.prod)
-            .map(([r, q]) => `${nb(q)} ${T.RES[r]}`)
-            .join(', ');
-          return `<small>Mange : ${FOOD[s.food]} (${nb(s.need)} par jour).${prod ? ` Produit : ${prod}.` : ''} ${s.seul ? '' : `Masse : ${nb(s.taille)}.`}</small><small style="display:block">${s.regle}</small>`;
+        // ── Textes d'effets, partagés par les bulles et les fiches ──
+        const txtLien = (l) =>
+          T.lien(l.t)
+            .txt.replace(/\bA\b/g, `<b>${nom(l.a)}</b>`)
+            .replace(/\bB\b/g, `<b>${nom(l.b)}</b>`);
+        const txtGreffe = (g) => `<span class="plus">${g.bon}</span>, <span class="moins">${g.mal}</span>`;
+        // p : partie ou build en cours, pour tenir compte des greffes, mutations et liens
+        function effets(id, p = vide) {
+          const s = T.vraie({ muts: {}, ...p }, id),
+            prod = Object.entries(s.prod)
+              .map(([r, q]) => `${nb(q)} ${T.RES[r]}`)
+              .join(' et ');
+          const preds = T.ESPECES.filter((x) => x.food === s.tag).map((x) => x.n);
+          return (
+            `<dl><dt>Mange</dt><dd>${nb(s.need)} ${FOOD[s.food].replace('des ', '')} par jour</dd><dt>Produit</dt><dd>${prod || 'rien'}</dd><dt>Naissances</dt><dd>${Math.round(s.nat * 100)} % par jour si bien nourrie</dd><dt>Morts</dt><dd>${Math.round(s.mort * 100)} % par jour</dd><dt>Masse</dt><dd>${s.seul ? 'grossit' : nb(s.taille)}</dd>${preds.length ? `<dt>Mangée par</dt><dd>${preds.join(', ')}</dd>` : ''}</dl><p class="fort">${s.regle}</p>` +
+            ((p.muts || {})[id] || [])
+              .map((i) => `<p><b>${T.esp(id).muts[i][0]}</b> : ${T.esp(id).muts[i][1]}</p>`)
+              .join('') +
+            ((p.greffes || {})[id] || [])
+              .map((g) => `<p><b>${T.greffe(g).n}</b> : ${txtGreffe(T.greffe(g))}</p>`)
+              .join('') +
+            (p.liens || [])
+              .filter((l) => l.a === id || l.b === id)
+              .map((l) => `<p><b>${T.lien(l.t).n}</b> : ${txtLien(l)}</p>`)
+              .join('')
+          );
         }
+        function sesJour(id, p) {
+          const b = p.bilan?.esp[id];
+          if (!b) return '';
+          const pr = Object.entries(b.proie)
+            .filter(([, q]) => q >= 0.05)
+            .map(([x, q]) => `${un(q)} mangés par ${nom(x)}`);
+          const m = [
+            [b.faim, 'de faim'],
+            [b.age, 'de vieillesse'],
+            [b.froid, 'de froid'],
+          ]
+            .filter(([q]) => q >= 0.05)
+            .map(([q, t]) => `${un(q)} morts ${t}`);
+          return `<p class="jourj"><b>Jour ${p.jour}</b> : ${Math.round(b.repas * 100)} % de son repas, ${un(b.nait)} naissances${[...pr, ...m].length ? ', ' + [...pr, ...m].join(', ') : ''}.</p>`;
+        }
+        function txtRes(r, p) {
+          const f = p && p.bilan?.flux[r],
+            info = {
+              eau: 'Tombe du ciel chaque jour.',
+              lum: 'Vient du ciel. Ce qui n’est pas utilisé est perdu le soir.',
+              nectar: 'Produit par les mousses, champignons et pucerons.',
+              humus: 'Produit par les fossoyeurs et les fougères.',
+              morts: 'Chaque individu mort de faim, de froid ou de vieillesse.',
+            }[r];
+          const l = (o, s) =>
+            Object.entries(o)
+              .filter(([, q]) => q >= 0.05)
+              .map(
+                ([id, q]) =>
+                  `<li><span>${nom(id)}</span><b class="${s === '+' ? 'plus' : 'moins'}">${s}${un(q)}</b></li>`,
+              )
+              .join('');
+          return `<b>${T.RES[r][0].toUpperCase() + T.RES[r].slice(1)}</b><p>${info} Réserve maximale : 60.</p>${
+            f
+              ? `<ul class="flux"><li><span>Restait de la veille</span><b>${un(f.reste)}</b></li>${f.ciel ? `<li><span>Arrivé le matin</span><b class="plus">+${un(f.ciel)}</b></li>` : ''}${l(f.conso, '−')}${l(f.prod, '+')}</ul>`
+              : `<p>Mangé par : ${T.ESPECES.filter((x) => x.food === r)
+                  .map((x) => x.n)
+                  .join(', ')}.</p>`
+          }`;
+        }
+        function bulle(cle) {
+          const [t, id] = cle.split(':'),
+            p = etat.partie || bld();
+          if (t === 'esp') return `<b>${nom(id)}</b>${effets(id, p)}${etat.partie ? sesJour(id, etat.partie) : ''}`;
+          if (t === 'res') return txtRes(id, etat.partie);
+          if (t === 'env')
+            return `<b>${T.BOSS.n}</b><p>${T.BOSS.txt}</p><p>Mante, Crapaud, Ver-fantôme, Épines et Pince longue lui font perdre de la force.</p>`;
+          if (t === 'greffe') return `<b>${T.greffe(id).n}</b><p>${txtGreffe(T.greffe(id))}</p>`;
+          if (t === 'mut') {
+            const [e, i] = id.split('.');
+            return `<b>${T.esp(e).muts[i][0]}</b><p>${T.esp(e).muts[i][1]}</p>${effets(e, p)}`;
+          }
+          if (t === 'geste')
+            return {
+              arroser: '<b>Arroser</b><p>+15 eau tout de suite, à boire dès demain matin. Coûte 1 geste.</p>',
+              masse:
+                '<b>Masse vivante</b><p>Effectif de chaque espèce × sa masse. Elle doit atteindre le trait jaune au jour 10. Plus elle approche du maximum du bocal, plus les naissances ralentissent.</p>',
+              seve: '<b>Sève</b><p>Ton budget de préparation : espèces, tailles, greffes et liens. La réserve et l’outil sont gratuits.</p>',
+            }[id];
+          return '';
+        }
+
         function feuille(html, ferme = true) {
           $('#sheet').innerHTML =
             `<div role="dialog" aria-modal="true">${html}${ferme ? '<button data-a="ferme" style="width:100%;text-align:center;margin-top:10px">Fermer</button>' : ''}</div>`;
           $('#sheet').hidden = false;
           $('#sheet button')?.focus({ preventScroll: true });
+          cacheBulle();
         }
         const fermer = () => {
           $('#sheet').hidden = true;
         };
 
-        // ── Préparation ──
-        function vuePrep() {
-          const b = etat.build,
-            pret = b.depart.length === 3 && b.reserve.length >= 4,
-            reste = aDebloquer();
-          $('#vue').className = '';
-          $('#vue').innerHTML = `<h1>Le Terrarium</h1>
-  <p class="mut">Prototype. La question : quand ton écosystème s'effondre, comprends-tu pourquoi, et veux-tu relancer avec une autre idée ?</p>
-  <div class="row"><button data-a="aide">Comment jouer</button><button data-a="exemples">Charger un exemple</button></div>
-  <h2>Bocal</h2><div class="list">${T.BOCAUX.map((x) => `<button data-a="bocal" data-v="${x.id}" class="${b.bocal === x.id ? 'on' : ''}" aria-pressed="${b.bocal === x.id}"><b>${b.bocal === x.id ? '✓ ' : ''}${x.n}</b><small>${x.txt}</small></button>`).join('')}</div>
-  <h2>Outil de départ</h2><div class="list">${T.OUTILS.map((x) => {
-    const a = etat.coll.outils.includes(x.id);
-    return `<button data-a="outil" data-v="${x.id}" class="${b.outil === x.id ? 'on' : ''}" aria-pressed="${b.outil === x.id}" ${a ? '' : 'disabled'}><b>${b.outil === x.id ? '✓ ' : ''}${x.n}${a ? '' : ' (à débloquer)'}</b><small>${x.txt}</small></button>`;
-  }).join('')}</div>
-  <h2>Espèces : ${b.depart.length} sur 3 au départ, ${b.reserve.length} en réserve (4 à 6)</h2>
-  <p class="mut">Pendant la partie, les espèces proposées viennent uniquement de ta réserve. Une petite réserve est plus fiable, une grande plus souple.</p>
-  <div class="list">${T.ESPECES.map((s) => {
-    const a = etat.coll.especes.includes(s.id),
-      d = b.depart.includes(s.id),
-      r = b.reserve.includes(s.id);
-    return `<button data-a="espece" data-v="${s.id}" class="ligne ${d ? 'on' : r ? 'res' : ''}">${dessin(s.id)}<span><b>${s.n}${d ? ' : au départ' : r ? ' : en réserve' : a ? '' : ' (à débloquer)'}</b>${fiche(s)}</span></button>`;
-  }).join('')}</div>
-  <h2>Ta piste</h2>${reste.length ? `<p class="mut">Vaincre la Moisissure grise peut donner l'élément visé : 1 chance sur 3, et c'est garanti à la 3e victoire. Victoires sur cette piste : ${etat.essais}.</p><div class="row">${reste.map((id) => `<button data-a="piste" data-v="${id}" class="${etat.piste === id ? 'on' : ''}" aria-pressed="${etat.piste === id}">${lootNom(id)}</button>`).join('')}</div>${reste.includes('ver') ? '<p class="mut" style="margin-top:10px">Autre voie : anéantir complètement la Moisissure révèle le Ver-fantôme.</p>' : ''}<button data-a="tout">Tout débloquer pour tester</button>` : '<p class="mut">Tu as tout trouvé.</p>'}
-  <div class="bar"><div class="row"><button class="go" data-a="lancer" ${pret ? '' : 'disabled'}>${pret ? 'Lancer la partie' : b.depart.length < 3 ? `Choisis encore ${3 - b.depart.length} espèce${b.depart.length < 2 ? 's' : ''} de départ` : `Ajoute ${4 - b.reserve.length} espèce${b.reserve.length < 3 ? 's' : ''} en réserve`}</button></div></div>`;
+        // ── Atelier ──
+        const METEOS = [
+          ['neutre', 'Temps neutre'],
+          ['canicule', 'Canicule'],
+          ['nuit', 'Nuit longue'],
+          ['gel', 'Gel'],
+          ['grise', 'Moisissure'],
+        ];
+        const cleB = (b) => JSON.stringify([b.bocal, b.outil, [...b.depart].sort(), b.tailles, b.greffes, b.liens]);
+        function carteDepart(b, id) {
+          const g = b.greffes[id] || [],
+            t = b.tailles[id] ?? 1;
+          return `<div class="carte"><button class="tete" data-a="espece" data-v="${id}" data-tip="esp:${id}">${dessin(id)}<span><b>${nom(id)}</b><small>${T.effectif(b, id)} ${T.esp(id).seul ? 'de masse' : `individu${pl(T.effectif(b, id))}`}</small></span><span class="prix">${T.coutEspece(b, id)}</span></button>
+  <div class="tri">${T.TAILLES.map((x, i) => `<button data-a="taille" data-v="${id}" data-w="${i}" class="${t === i ? 'on' : ''}" aria-pressed="${t === i}">${x.n}<small>${x.c ? signe(x.c) : 0}</small></button>`).join('')}</div>
+  <div class="duo">${[0, 1].map((i) => (g[i] ? `<button data-a="greffe" data-v="${id}" data-w="${i}" data-tip="greffe:${g[i]}" class="pose">${T.greffe(g[i]).n}<small>${T.greffe(g[i]).c} sève</small></button>` : `<button data-a="greffe" data-v="${id}" data-w="${i}" class="creux">+ Greffe</button>`)).join('')}</div></div>`;
         }
-        const AIDE = `<h2 style="margin-top:0">Comment jouer</h2><p>Trois saisons de 10 jours, puis la Moisissure grise. À la fin de chacune, la <b>masse vivante</b> du bocal doit atteindre la cible. Tu as droit à une saison ratée, pas deux. Le combat final, lui, ne se rate pas.</p><p>Chaque matin, tout le monde mange ce qui est dans le bocal. <b>Ce qui est produit sert le lendemain.</b> Les affamés meurent, et les morts deviennent une ressource.</p><p>Plus le bocal approche de sa masse maximale, plus les naissances ralentissent.</p><p>Touche une espèce pendant une saison pour l'isoler ou la sacrifier. Les flèches donnent son effectif prévu dans 3 jours.</p>`;
+        function vueEssai(b) {
+          if (!b.depart.length) return '<p class="mut">Ajoute une espèce pour lancer l’essai.</p>';
+          const e = T.essai(b, etat.meteo),
+            fin = e.hist.at(-1),
+            r = ref && ref.meteo === etat.meteo && ref.slot === etat.slot ? ref : null,
+            d = r ? fin - r.fin : 0;
+          const mx = Math.max(60, ...e.hist, ...(r ? r.hist : [])) * 1.12,
+            bi = e.bilans.at(-1);
+          etat.finEssai = fin;
+          const ids = b.depart,
+            lignes = Object.keys(T.RES).map((k) => {
+              const f = bi.flux[k],
+                som = (o) => Object.values(o).reduce((t, q) => t + q, 0),
+                plus = f.ciel + som(f.prod),
+                moins = som(f.conso);
+              return [k, plus, moins];
+            }),
+            mxf = Math.max(1, ...lignes.flatMap((l) => [l[1], l[2]]));
+          return `<div class="gros"><b>${fin}</b><span>de masse au jour ${e.p.jour}${e.p.cours.boss ? (e.p.env ? `<br><span class="moins">Moisissure à ${Math.round(e.p.env.n)}</span>` : '<br><span class="plus">Moisissure anéantie</span>') : ''}<br>${r && r.cle !== cleB(b) ? `<span class="${d < 0 ? 'moins' : 'plus'}">${signe(d)} par rapport au repère</span>` : '<span class="mut">C’est ton repère</span>'}</span></div>
+  <div class="jours" role="img" aria-label="Masse de chaque jour : ${e.hist.join(', ')}">${e.hist.map((v, i) => `<span style="height:${(v / mx) * 100}%">${v}${r ? `<i style="bottom:${v ? ((r.hist[i] ?? r.fin) / v) * 100 : 0}%"></i>` : ''}</span>`).join('')}</div>
+  <h3>Du départ au jour ${e.p.jour}</h3><div class="evol">${ids
+    .map((id) => {
+      const a = T.effectif(b, id),
+        z = Math.round(e.p.pop[id] || 0);
+      return `<div data-tip="esp:${id}">${dessin(id)}<span>${a} → <b class="${z < a ? 'moins' : 'plus'}">${z || 'disparue'}</b></span></div>`;
+    })
+    .join('')}</div>
+  <h3>Équilibre le dernier jour</h3><div class="bal">${lignes.map(([k, a, m]) => `<div data-tip="res:${k}"><span>${T.RES[k]}</span><span><i class="p" style="width:${(a / mxf) * 100}%"></i><i class="m" style="width:${(m / mxf) * 100}%"></i></span><span><b class="plus">+${un(a)}</b> <b class="moins">−${un(m)}</b></span></div>`).join('')}</div>
+  <h3>Points faibles repérés</h3>${
+    e.p.journal.length
+      ? `<ol>${e.p.journal
+          .slice(0, 5)
+          .map((x) => `<li><b>Jour ${x.j}</b><span>${x.t}</span></li>`)
+          .join('')}</ol>`
+      : '<p class="mut">Aucune pénurie.</p>'
+  }`;
+        }
+        function vuePrep() {
+          const b = bld(),
+            c = T.cout(b),
+            max = T.bocal(b.bocal).seve,
+            pl2 = T.places({ bocal: b.bocal }),
+            reste = aDebloquer();
+          const souci = !b.depart.length
+            ? 'Ajoute une espèce de départ'
+            : c > max
+              ? `${c - max} sève en trop`
+              : b.depart.length > pl2
+                ? 'Trop d’espèces pour ce bocal'
+                : b.reserve.length < 4
+                  ? `Ajoute ${4 - b.reserve.length} espèce${pl(4 - b.reserve.length)} en réserve`
+                  : '';
+          $('#vue').className = 'atelier';
+          $('#vue').innerHTML =
+            `<header><h1>Le Terrarium</h1><div class="row"><button data-a="aide">Comment jouer</button><button data-a="exemples">Exemples</button></div></header>
+  <div class="cols"><section>
+  <div class="onglets">${etat.builds
+    .map(
+      (x, i) =>
+        `<button data-a="slot" data-v="${i}" class="${i === etat.slot ? 'on' : ''}" aria-pressed="${i === etat.slot}">Build ${i + 1}<small>${x.depart
+          .slice(0, 5)
+          .map((id) => `<i>${dessin(id)}</i>`)
+          .join('')}</small></button>`,
+    )
+    .join('')}</div>
+  <div class="seve" data-tip="geste:seve"><b class="${c > max ? 'moins' : ''}">Sève : ${c} sur ${max}</b><div>${Array.from({ length: Math.max(max, c) }, (_, i) => `<i class="${i >= max ? 'trop' : i < c ? 'plein' : ''}"></i>`).join('')}</div></div>
+  <div class="duo"><button data-a="choixBocal"><small>Bocal</small><b>${T.bocal(b.bocal).n}</b><small>${T.bocal(b.bocal).txt}</small></button><button data-a="choixOutil"><small>Outil</small><b>${T.outil(b.outil).n}</b><small>${T.outil(b.outil).txt}</small></button></div>
+  <h2>Espèces de départ</h2><div class="cartes">${b.depart.map((id) => carteDepart(b, id)).join('')}${b.depart.length < Math.min(5, pl2) ? '<button class="creux grand" data-a="ajout" data-w="depart">+ Ajouter une espèce</button>' : ''}</div>
+  <h2>Liens entre espèces, ${b.liens.length} sur 3</h2><div class="list">${b.liens.map((l, i) => `<div class="lien"><span class="fl">${dessin(l.a)}<span aria-hidden="true">→</span>${dessin(l.b)}</span><span><b>${T.lien(l.t).n}, ${T.lien(l.t).c} sève</b><small>${txtLien(l)}</small></span><button data-a="delien" data-v="${i}" aria-label="Retirer ce lien">✕</button></div>`).join('')}${b.liens.length < 3 && b.depart.length > 1 ? '<button class="creux" data-a="lien">+ Créer un lien</button>' : ''}</div>
+  <h2>Réserve, ${b.reserve.length} sur 4 à 6</h2><p class="mut">Les espèces proposées en cours de partie viennent seulement d’ici. Une petite réserve est plus fiable.</p>
+  <div class="puces">${b.reserve.map((id) => `<button data-a="espece" data-v="${id}" data-tip="esp:${id}">${dessin(id)}${nom(id)}</button>`).join('')}${b.reserve.length < 6 ? '<button class="creux" data-a="ajout" data-w="reserve">+ Ajouter</button>' : ''}</div>
+  </section><section class="labo" id="labo"><h2>Essai immédiat</h2><p class="mut">10 jours simulés à chaque changement, sans geste ni amélioration.</p>
+  <div class="puces">${METEOS.map(([k, n]) => `<button data-a="meteo" data-v="${k}" class="${etat.meteo === k ? 'on' : ''}" aria-pressed="${etat.meteo === k}">${n}</button>`).join('')}</div>${vueEssai(b)}
+  <button data-a="repere" style="width:100%;text-align:center;margin-top:10px">Prendre ce build comme repère</button>
+  <h2>Ta piste</h2>${reste.length ? `<p class="mut">Vaincre la Moisissure peut donner l'élément visé : 1 chance sur 3, garanti à la 3e victoire. Victoires sur cette piste : ${etat.essais}.${reste.includes('ver') ? ' L’anéantir révèle aussi le Ver-fantôme.' : ''}</p><div class="puces">${reste.map((id) => `<button data-a="piste" data-v="${id}" ${T.esp(id) ? `data-tip="esp:${id}"` : ''} class="${etat.piste === id ? 'on' : ''}" aria-pressed="${etat.piste === id}">${lootNom(id)}</button>`).join('')}<button data-a="tout">Tout débloquer pour tester</button></div>` : '<p class="mut">Tu as tout trouvé.</p>'}
+  </section></div>
+  <div class="bar"><div class="row"><button data-a="voir" class="mob">Essai : ${b.depart.length ? etat.finEssai : 0} de masse</button><button class="go" data-a="lancer" ${souci ? 'disabled' : ''}>${souci || 'Lancer la partie'}</button></div></div>`;
+        }
+        function poserRepere() {
+          const b = bld();
+          if (!b.depart.length) {
+            ref = null;
+            return;
+          }
+          const e = T.essai(b, etat.meteo);
+          ref = { slot: etat.slot, meteo: etat.meteo, cle: cleB(b), hist: e.hist, fin: e.hist.at(-1) };
+        }
+        const nettoie = (b) => {
+          b.liens = b.liens.filter((l) => b.depart.includes(l.a) && b.depart.includes(l.b));
+          for (const k of ['greffes', 'tailles']) for (const id in b[k]) if (!b.depart.includes(id)) delete b[k][id];
+        };
+        function vueLien() {
+          const b = bld(),
+            d = brouillon,
+            dup = b.liens.some((l) => l.t === d.t && l.a === d.a && l.b === d.b),
+            pret = d.t && d.a && d.b && d.a !== d.b && !dup;
+          const rang = (k, t) =>
+            `<h3>${t}</h3><div class="puces">${b.depart.map((id) => `<button data-a="lienk" data-v="${id}" data-w="${k}" data-tip="esp:${id}" class="${d[k] === id ? 'on' : ''}">${dessin(id)}${nom(id)}</button>`).join('')}</div>`;
+          feuille(
+            `<h2 style="margin-top:0">Créer un lien</h2><div class="list">${T.LIENS.map((l) => `<button data-a="lienk" data-v="${l.id}" data-w="t" class="${d.t === l.id ? 'on' : ''}"><b>${l.n}, ${l.c} sève</b><small>${l.txt}</small></button>`).join('')}</div>${rang('a', 'Espèce A')}${rang('b', 'Espèce B')}<p style="margin-top:12px">${pret ? txtLien(d) : dup ? 'Ce lien existe déjà.' : 'Choisis un lien et deux espèces différentes.'}</p><button class="go" data-a="lienok" style="width:100%" ${pret ? '' : 'disabled'}>Ajouter</button>`,
+          );
+        }
+        const AIDE = `<h2 style="margin-top:0">Comment jouer</h2><p><b>1. L’atelier.</b> Dépense ta sève en espèces, tailles, greffes et liens. L’essai immédiat montre l’effet de chaque changement par rapport à ton repère.</p><p><b>2. Trois saisons de 10 jours, puis la Moisissure.</b> Au jour 10, la masse vivante doit atteindre la cible. Une saison ratée est permise. Le combat final ne se rate pas.</p><p><b>3. Une journée, dans l’ordre :</b></p><ol><li><b>Matin</b><span>L’eau et la lumière arrivent.</span></li><li><b>Repas</b><span>Chacun mange ce qui est là. S’il n’y en a pas assez, on partage.</span></li><li><b>Vie</b><span>Les bien nourris se multiplient, les affamés meurent.</span></li><li><b>Récolte</b><span>Ce qui est produit, et les morts, serviront demain.</span></li></ol><p style="margin-top:12px">Survole une espèce ou une ressource pour revoir ses effets. Sur téléphone, touche-la.</p>`;
 
         // ── Partie ──
         const etapes = (p) =>
@@ -1106,10 +2011,10 @@
             })
             .join('')}</div>`;
         const resume = (p) =>
-          `<div class="row" style="margin-bottom:12px">${Object.entries(p.pop)
+          `<div class="puces" style="margin-bottom:12px">${Object.entries(p.pop)
             .map(
               ([id, n]) =>
-                `<button data-a="fiche" data-v="${id}" style="flex:0 0 auto;padding:4px 8px;display:flex;align-items:center;gap:4px" aria-label="${T.esp(id).n}"><span style="width:30px;height:30px">${dessin(id)}</span>${Math.round(n)}</button>`,
+                `<button data-a="fiche" data-v="${id}" data-tip="esp:${id}" aria-label="${nom(id)}">${dessin(id)}${Math.round(n)}</button>`,
             )
             .join('')}</div>`;
         function vueRoute(p) {
@@ -1119,103 +2024,246 @@
         }
         function vueSaison() {
           $('#vue').innerHTML =
-            `<div class="haut" id="haut"></div><div class="haut" id="legende"></div><div class="masse" id="masse"></div><div id="bocal"></div><div class="stock" id="stock"></div><div class="pop" id="pop"></div><div class="note" id="note" aria-live="polite"></div><div class="row" id="cmd"></div>`;
+            `<div class="scene"><div class="haut" id="haut"></div><div class="haut" id="legende" data-tip="geste:masse"></div><div class="masse" id="masse"></div><div id="bocal"></div></div><div class="table"><div class="phases" id="phases"></div><div class="note" id="note" aria-live="polite"></div><div class="stock" id="stock"></div><div class="pop" id="pop"></div><div class="cmd" id="cmd"></div></div>`;
           scrollTo(0, 0);
-          majSaison();
+          dessine();
         }
         function hach(t) {
           let h = 7;
           for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 9973;
           return h / 9973;
         }
-        function majSaison() {
+        const PH = { matin: 'Matin', repas: 'Repas', vie: 'Vie', env: 'Moisissure', recolte: 'Récolte' };
+        // Ce que l'étape en cours change, espèce par espèce : [texte, classe]
+        function effetPhase(ph, id, p) {
+          const b = p.bilan.esp[id];
+          if (!b) return ['', ''];
+          const proie = Object.entries(b.proie)
+              .filter(([x]) => x !== 'env')
+              .reduce((t, [, q]) => t + q, 0),
+            mort = b.faim + b.age + b.froid;
+          if (ph === 'repas')
+            return [
+              `mange ${Math.round(b.repas * 100)} %${proie >= 0.05 ? `, −${un(proie)} mangés` : ''}`,
+              b.repas < 0.7 || proie >= 1 ? 'moins' : 'plus',
+            ];
+          if (ph === 'vie') return [`+${un(b.nait)} nés, −${un(mort)} morts`, b.nait >= mort ? 'plus' : 'moins'];
+          if (ph === 'env') return b.proie.env ? [`−${un(b.proie.env)} dévorés`, 'moins'] : ['', ''];
+          if (ph === 'recolte') {
+            const g = Object.entries(p.bilan.flux)
+              .filter(([r, f]) => r !== 'morts' && f.prod[id] >= 0.05)
+              .map(([r, f]) => `+${un(f.prod[id])} ${T.RES[r]}`);
+            return [g.join(', '), 'fort'];
+          }
+          return ['', ''];
+        }
+        function recit(ph, p) {
+          const b = p.bilan,
+            m = T.meteo(p, p.jour),
+            E = Object.entries(b.esp);
+          if (ph === 'matin')
+            return `Il arrive ${m.eau} eau, ${m.lum} lumière${m.nectar ? ` et ${m.nectar} nectar` : ''}.${p.cours.des && p.jour >= p.cours.des ? ` ${p.cours.n} !` : ''}`;
+          if (ph === 'repas') {
+            const f = E.filter(([, x]) => x.besoin > 0.5 && x.repas < 0.7).map(
+                ([id, x]) =>
+                  `${nom(id)} (${Math.round(x.repas * 100)} %, manque : ${FOOD[T.esp(id).food].replace('des ', '')})`,
+              ),
+              c = b.env
+                ? Object.entries(b.env.coups)
+                    .filter(([, q]) => q >= 0.05)
+                    .map(([id, q]) => `${nom(id)} −${un(q)}`)
+                : [];
+            return `${f.length ? `<span class="moins">Ont faim : ${f.join(', ')}.</span>` : 'Tout le monde a mangé à sa faim.'}${c.length ? ` <span class="plus">Moisissure mordue : ${c.join(', ')}.</span>` : ''}`;
+          }
+          if (ph === 'vie') {
+            const s = (k) => E.reduce((t, [, x]) => t + x[k], 0),
+              d = [
+                [s('faim'), 'de faim'],
+                [s('age'), 'de vieillesse'],
+                [s('froid'), 'de froid'],
+              ]
+                .filter(([q]) => q >= 0.5)
+                .map(([q, t]) => `${Math.round(q)} ${t}`);
+            return `${Math.round(s('nait'))} naissances.${d.length ? ` Morts : ${d.join(', ')}.` : ''}`;
+          }
+          if (ph === 'env')
+            return `<span class="moins">Elle avale ${un(b.env.morts)} morts${b.env.victime ? ` et dévore ${nom(b.env.victime)}` : ''}.</span>${b.env.morts < 1 ? ' <span class="plus">Sans morts, elle rétrécit de 15 %.</span>' : ''}`;
+          const g = Object.entries(b.flux)
+            .map(([r, f]) => [Object.values(f.prod).reduce((t, q) => t + q, 0), r])
+            .filter(([q]) => q >= 0.5)
+            .map(([q, r]) => `+${Math.round(q)} ${T.RES[r]}`);
+          return `Pour demain : ${g.join(', ') || 'rien de nouveau'}.`;
+        }
+        function dessine() {
           const p = etat.partie,
-            q = T.prevoir(p),
-            b = T.biomasse(p),
-            cible = T.CIBLES[p.saison],
+            v = anim ? p.bilan.vues[anim.i] : null,
+            ph = v?.id,
+            pop = v ? v.pop : p.pop,
+            stock = v ? v.stock : p.stock,
+            env = v ? v.env : p.env ? p.env.n : 0;
+          const cible = T.CIBLES[p.saison],
+            enCours = p.phase === 'saison';
+          const b = Object.entries(pop).reduce((t, [id, n]) => t + n * T.vraie(p, id).taille, 0),
             max = T.bocal(p.bocal).cap,
-            m = T.meteo(p, p.jour + 1),
-            restants = Math.min(3, T.JOURS - p.jour);
+            m = T.meteo(p, p.jour + (anim ? 0 : 1)),
+            q = anim || !enCours ? null : T.prevoir(p);
+          const cib = enCours ? cible : p.resultats.at(-1).cible;
           $('#haut').innerHTML =
-            `<b>${p.cours.n}</b><span>Jour <b>${p.jour}</b> sur ${T.JOURS}</span><span>${p.gestes} geste${p.gestes > 1 ? 's' : ''}</span>`;
+            `<b>${p.cours.n}</b><span>Jour <b>${p.jour}</b> sur ${T.JOURS}</span><span>${p.gestes} geste${pl(p.gestes)}</span>`;
           $('#legende').innerHTML =
-            `<b>Masse ${Math.round(b)}, cible ${cible}</b>${p.env ? `<b class="moins">Moisissure ${Math.round(p.env.n)}</b>` : ''}`;
+            `<b>Masse ${Math.round(b)}, cible ${cib}</b>${env ? `<b class="moins" data-tip="env:1">Moisissure ${Math.round(env)}</b>` : ''}`;
           $('#masse').innerHTML =
-            `<i style="width:${Math.min(100, (b / max) * 100)}%"></i><u style="left:${(cible / max) * 100}%"></u>`;
+            `<i style="width:${Math.min(100, (b / max) * 100)}%"></i><u style="left:${(cib / max) * 100}%"></u>`;
           $('#bocal').className = m.lum < 5 ? 'nuit' : p.cours.gel ? 'gel' : '';
           const voulu = {};
-          const ajoute = (id, n, strate, px, k) => {
+          const ajoute = (id, strate, px, k) => {
             for (let i = 0; i < k; i++) {
-              const y = { air: [12, 42], sol: [50, 66], fond: [72, 90] }[strate],
-                c = id + i;
-              voulu[c] =
-                `left:${8 + 84 * ((hach(id) + i * 0.618) % 1)}%;top:${y[0] + (y[1] - y[0]) * ((hach(id + 'y') + i * 0.414) % 1)}%;width:${px}px;height:${px}px;animation-delay:-${((i * 0.7 + 3 * hach(id)) % 3).toFixed(2)}s;opacity:1`;
+              const y = { air: [12, 42], sol: [50, 66], fond: [72, 90] }[strate];
+              voulu[id + i] =
+                `left:${8 + 84 * ((hach(id) + i * 0.618) % 1)}%;top:${y[0] + (y[1] - y[0]) * ((hach(id + 'y') + i * 0.414) % 1)}%;width:calc(${px}px * var(--z));height:calc(${px}px * var(--z));animation-delay:-${((i * 0.7 + 3 * hach(id)) % 3).toFixed(2)}s;opacity:1`;
             }
           };
-          for (const id in p.pop) {
+          for (const id in pop) {
             const s = T.vraie(p, id),
-              n = p.pop[id];
-            if (s.seul) ajoute(id, n, s.strate, Math.min(120, 30 + n * 0.9), 1);
-            else ajoute(id, n, s.strate, 20 + 8 * Math.sqrt(s.taille), Math.min(10, Math.ceil(Math.sqrt(n) * 1.3)));
+              n = pop[id];
+            if (n < 0.3) continue;
+            if (s.seul) ajoute(id, s.strate, Math.min(120, 30 + n * 0.9), 1);
+            else ajoute(id, s.strate, 20 + 8 * Math.sqrt(s.taille), Math.min(10, Math.ceil(Math.sqrt(n) * 1.3)));
           }
-          if (p.env) ajoute('env', p.env.n, 'fond', 46, Math.min(9, Math.ceil(p.env.n / 7)));
+          if (env) ajoute('env', 'fond', 46, Math.min(9, Math.ceil(env / 7)));
           const boc = $('#bocal');
-          for (const el of [...boc.children]) if (!voulu[el.dataset.k]) el.remove();
+          boc.style.setProperty('--z', innerWidth >= 860 ? 1.7 : 1);
+          for (const el of [...boc.querySelectorAll('.bete')]) if (!voulu[el.dataset.k]) el.remove();
           for (const k in voulu) {
             let el = boc.querySelector(`[data-k="${k}"]`);
             if (!el) {
+              const id = k.replace(/\d+$/, '');
               el = document.createElement('div');
               el.className = 'bete';
               el.dataset.k = k;
-              el.innerHTML = dessin(k.replace(/\d+$/, ''));
+              el.dataset.tip = id === 'env' ? 'env:1' : 'esp:' + id;
+              if (id !== 'env') {
+                el.dataset.a = 'fiche';
+                el.dataset.v = id;
+              }
+              el.innerHTML = dessin(id);
               boc.append(el);
             }
             el.style.cssText = voulu[k];
           }
+          boc.querySelectorAll('.flot').forEach((x) => x.remove());
+          if (ph)
+            for (const id in pop) {
+              const b2 = p.bilan.esp[id],
+                el = boc.querySelector(`[data-k="${id}0"]`);
+              if (!el) continue;
+              const avant = p.bilan.vues[anim.i - 1]?.pop[id] ?? pop[id],
+                d = Math.round((pop[id] - avant) * 10) / 10;
+              if (Math.abs(d) >= 0.5 && ph !== 'recolte' && b2)
+                boc.insertAdjacentHTML(
+                  'beforeend',
+                  `<span class="flot ${d < 0 ? 'moinsf' : ''}" style="left:${el.style.left};top:${el.style.top}">${signe(Math.round(d) || un(d))}</span>`,
+                );
+            }
+          const L = ['matin', 'repas', 'vie', ...(p.bilan?.env || p.cours.boss ? ['env'] : []), 'recolte'];
+          $('#phases').innerHTML = L.map((x) => `<span class="${x === ph ? 'on' : ''}">${PH[x]}</span>`).join('');
+          const l = p.journal.filter((x) => x.j === p.jour).slice(-2);
+          $('#note').innerHTML = ph
+            ? recit(ph, p)
+            : etat.alerte
+              ? `<span class="fort">${etat.alerte}</span>`
+              : l.length
+                ? l.map((x) => x.t).join(' ')
+                : p.jour
+                  ? 'Fin de journée, rien de grave. Flèches : effectif prévu dans 3 jours.'
+                  : `${p.cours.boss ? 'Elle mange tes morts et dévore ton espèce la plus nombreuse.' : p.cours.txt} Flèches : effectif prévu dans 3 jours.`;
+          const vp = anim && anim.i ? p.bilan.vues[anim.i - 1].stock : null;
           $('#stock').innerHTML = Object.entries(T.RES)
-            .map(([r, n]) => `<span><b>${Math.round(p.stock[r] + (m[r] || 0))}</b>${n}</span>`)
-            .join('');
-          $('#pop').innerHTML = Object.entries(p.pop)
-            .map(([id, n]) => {
-              const f = q.pop[id] || 0,
-                d = Math.round(f) - Math.round(n);
-              return `<button data-a="fiche" data-v="${id}">${dessin(id)}<span>${T.esp(id).n}${p.proteges[id] ? ' (isolé)' : ''}<br><b>${Math.round(n)}</b> <span class="${d < 0 ? 'moins' : 'plus'}">${f ? `${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.round(f)}` : '▼ disparaît'}</span></span></button>`;
+            .map(([r, n]) => {
+              const d = ph === 'matin' ? p.bilan.flux[r].ciel : vp ? stock[r] - vp[r] : 0;
+              return `<button data-a="res" data-v="${r}" data-tip="res:${r}"><b>${Math.round(stock[r])}</b>${ph ? (Math.abs(d) >= 0.5 ? `<span class="${d > 0 ? 'plus' : 'moins'}">${signe(Math.round(d))}</span>` : '<span>&nbsp;</span>') : `<span>${m[r] ? `puis +${m[r]}` : '&nbsp;'}</span>`}${n}</button>`;
             })
             .join('');
-          const l = p.journal.filter((x) => x.j === p.jour).slice(-2);
-          $('#note').innerHTML = etat.alerte
-            ? `<span class="fort">${etat.alerte}</span>`
-            : l.length
-              ? l.map((x) => x.t).join(' ')
-              : p.jour
-                ? '<span class="mut">Rien à signaler.</span>'
-                : `<span class="mut">${p.cours.txt} Flèches : effectif prévu dans ${restants} jours.</span>`;
+          $('#pop').innerHTML = Object.entries(pop)
+            .map(([id, n]) => {
+              const t = ph ? effetPhase(ph, id, p) : null,
+                f = q ? q.pop[id] || 0 : 0,
+                d = Math.round(f) - Math.round(n),
+                j = p.bilan?.esp[id];
+              return `<button data-a="fiche" data-v="${id}" data-tip="esp:${id}">${dessin(id)}<span>${nom(id)}${p.proteges[id] ? ' (isolé)' : ''}<br><b>${Math.round(n)}</b> ${t ? `<span class="${t[1]}">${t[0]}</span>` : q ? `<span class="${d < 0 ? 'moins' : 'plus'}">${f ? `${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.round(f)}` : '▼ disparaît'}</span>${p.jour && j ? `<span class="${j.repas < 0.7 ? 'moins' : 'mut2'}"> repas ${Math.round(j.repas * 100)} %</span>` : ''}` : ''}</span></button>`;
+            })
+            .join('');
           $('#cmd').innerHTML =
-            `<button data-a="arroser" ${p.gestes ? '' : 'disabled'}>Arroser</button><button data-a="pas" ${minuterie ? 'disabled' : ''}>+1 jour</button><button class="go" data-a="marche">${minuterie ? 'Pause' : 'Lancer'}</button>`;
+            `<button data-a="pas">${anim && !marche ? 'Passer' : '1 jour'}</button><button class="go" data-a="marche">${marche ? 'Pause' : 'Lancer'}</button><button data-a="vite" aria-pressed="${etat.vite}">${etat.vite ? 'Rythme rapide' : 'Rythme lent'}</button><button data-a="arroser" data-tip="geste:arroser" ${p.gestes && !anim && enCours ? '' : 'disabled'}>Arroser</button><button data-a="detail" class="deux" ${p.bilan ? '' : 'disabled'}>Bilan du jour ${p.jour || ''}</button>`;
         }
-        function arreter() {
-          clearInterval(minuterie);
-          minuterie = null;
+        function stop() {
+          marche = false;
+          clearTimeout(horloge);
         }
+        function fin() {
+          anim = null;
+          clearTimeout(horloge);
+        }
+        // Joue une journée étape par étape ; en mode rapide, va droit au résultat.
         function unJour() {
           etat.alerte = '';
           etat.partie = T.agir(etat.partie, { t: 'jour' });
           const p = etat.partie;
           (p.hist = p.hist || []).push(Math.round(T.biomasse(p)));
+          if (etat.vite) return apresJour();
+          anim = { i: 0 };
+          tic();
+        }
+        function tic() {
+          dessine();
+          horloge = setTimeout(() => {
+            if (++anim.i >= etat.partie.bilan.vues.length) apresJour();
+            else tic();
+          }, 1100);
+        }
+        function apresJour() {
+          fin();
+          const p = etat.partie;
           if (p.phase !== 'saison') {
-            arreter();
+            stop();
+            dessine();
             finSaison();
             return;
           }
           // Pause d'alerte : le joueur doit pouvoir agir avant une disparition, pas la constater.
           const q = T.prevoir(p),
             perdu = Object.keys(p.pop).filter((id) => !(id in q.pop) && !etat.alertes.includes(id));
-          if (perdu.length && minuterie) {
-            arreter();
+          if (perdu.length && marche) {
+            stop();
             etat.alertes.push(...perdu);
-            etat.alerte = `Pause : ${perdu.map((id) => T.esp(id).n).join(', ')} va disparaître d'ici 3 jours. Touche l'espèce pour agir, ou relance.`;
+            etat.alerte = `Pause : ${perdu.map(nom).join(', ')} va disparaître d'ici 3 jours. Touche l'espèce pour agir, ou relance.`;
           }
-          majSaison();
+          dessine();
+          if (marche) horloge = setTimeout(unJour, etat.vite ? 700 : 500);
+        }
+        function vueDetail() {
+          const p = etat.partie,
+            b = p.bilan;
+          feuille(
+            `<h2 style="margin-top:0">Bilan du jour ${p.jour}</h2><div class="det">${Object.entries(b.esp)
+              .map(
+                ([id, x]) =>
+                  `<div>${dessin(id)}<span><b>${nom(id)} : ${Math.round(x.avant)} → ${Math.round(p.pop[id] || 0)}</b>${sesJour(id, p).replace(/<b>Jour \d+<\/b> : /, '')}</span></div>`,
+              )
+              .join('')}</div>${
+              b.env
+                ? `<h3>La Moisissure grise : ${Math.round(b.env.avant)} → ${Math.round(p.env ? p.env.n : 0)}</h3><p>${recit('env', p)}${
+                    Object.keys(b.env.coups).length
+                      ? ` Mordue par ${Object.entries(b.env.coups)
+                          .map(([id, q]) => `${nom(id)} (−${un(q)})`)
+                          .join(', ')}.`
+                      : ' Personne ne l’a mordue.'
+                  }</p>`
+                : ''
+            }<h3>Ressources</h3><div class="ress">${Object.keys(T.RES)
+              .map((r) => `<div>${txtRes(r, p)}</div>`)
+              .join('')}</div>`,
+          );
         }
         const autopsie = (p) => {
           const r = p.resultats.at(-1),
@@ -1261,7 +2309,7 @@
             r = p.resultats.at(-1),
             gagne = p.phase === 'gagne';
           feuille(
-            `<h1>${gagne ? (r.chasse ? 'Moisissure anéantie' : 'Ton bocal a tenu') : Object.keys(p.pop).length ? 'Le bocal dépérit' : 'Le bocal est vide'}</h1><p>${r.n} : ${r.b} de masse${r.chasse ? '' : ` pour une cible de ${r.cible}`}.${gagne ? ` Record : ${etat.record}.` : ''}</p>${etat.butin && gagne ? `<p class="fort"><b>${etat.butin}</b></p>` : ''}<div class="row"><button class="go" data-a="prep">Modifier mon idée</button><button data-a="lancer">Relancer la même</button></div>${autopsie(p)}`,
+            `<h1>${gagne ? (r.chasse ? 'Moisissure anéantie' : 'Ton bocal a tenu') : Object.keys(p.pop).length ? 'Le bocal dépérit' : 'Le bocal est vide'}</h1><p>${r.n} : ${r.b} de masse${r.chasse ? '' : ` pour une cible de ${r.cible}`}.${gagne ? ` Record : ${etat.record}.` : ''}</p>${etat.butin && gagne ? `<p class="fort"><b>${etat.butin}</b></p>` : ''}<div class="row"><button class="go" data-a="prep">Retour à l’atelier</button><button data-a="lancer">Relancer le même</button></div>${autopsie(p)}`,
             false,
           );
         }
@@ -1271,17 +2319,24 @@
             return `<b>${o.n}</b><small>Outil. ${o.txt}</small>`;
           }
           const s = T.esp(c.id);
-          if (c.t === 'mut') return `<b>${s.muts[c.i][0]}</b><small>Mutation de ${s.n}. ${s.muts[c.i][1]}</small>`;
-          return `<b>${s.n}</b><small>Nouvelle espèce, ${s.start} ${s.seul ? 'de masse' : 'individus'}.</small>${fiche(s)}`;
+          if (c.t === 'mut')
+            return `<b>${s.muts[c.i][0]}</b><small>Mutation de ${s.n} (tu en as ${Math.round(p.pop[c.id])}). ${s.muts[c.i][1]}</small>`;
+          return `<b>${s.n}</b><small>Nouvelle espèce, ${s.start} ${s.seul ? 'de masse' : 'individus'}. Mange ${FOOD[s.food]}${
+            Object.keys(s.prod).length
+              ? `, produit ${Object.keys(s.prod)
+                  .map((r) => T.RES[r])
+                  .join(' et ')}`
+              : ''
+          }. ${s.regle}</small>`;
         }
         function vueChoix(p) {
           $('#vue').innerHTML =
-            `${etapes(p)}<h1>Encore ${p.reste} amélioration${p.reste > 1 ? 's' : ''}</h1><p class="mut">${Object.keys(p.pop).length} espèces sur ${T.places(p)} places. Ensuite, chaque espèce affaiblie revient à son effectif de départ.</p>${resume(p)}<div class="list">${p.choix.map((c, i) => `<button data-a="prendre" data-v="${i}" class="ligne">${c.t === 'outil' ? '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="m8 32 16-16" stroke="#e9e36a" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="13" r="8" fill="none" stroke="#f4f3e2" stroke-width="4"/></svg>' : dessin(c.id)}<span>${carte(p, c)}</span></button>`).join('')}<button data-a="passer" style="text-align:center">Passer</button></div>`;
+            `${etapes(p)}<h1>Encore ${p.reste} amélioration${pl(p.reste)}</h1><p class="mut">${Object.keys(p.pop).length} espèces sur ${T.places(p)} places. Ensuite, chaque espèce affaiblie revient à son effectif de départ.</p>${resume(p)}<div class="list">${p.choix.map((c, i) => `<button data-a="prendre" data-v="${i}" class="ligne" ${c.t === 'outil' ? '' : `data-tip="${c.t === 'mut' ? `mut:${c.id}.${c.i}` : `esp:${c.id}`}"`}>${c.t === 'outil' ? '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="m8 32 16-16" stroke="#e9e36a" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="13" r="8" fill="none" stroke="#f4f3e2" stroke-width="4"/></svg>' : dessin(c.id)}<span>${carte(p, c)}</span></button>`).join('')}<button data-a="passer" style="text-align:center">Passer</button></div>`;
         }
         function montrer() {
           const p = etat.partie;
           if (!p) return vuePrep();
-          $('#vue').className = 'jeu';
+          $('#vue').className = p.phase === 'route' || p.phase === 'choix' ? 'jeu' : 'jeu saison';
           if (p.phase === 'route') vueRoute(p);
           else if (p.phase === 'choix') vueChoix(p);
           else {
@@ -1294,28 +2349,63 @@
           montrer();
           if (etat.partie.phase !== 'saison') scrollTo(0, 0);
         };
+        const change = (f) => {
+          f(bld());
+          nettoie(bld());
+          fermer();
+          vuePrep();
+        };
         const ACT = {
           aide: () => feuille(AIDE),
           ferme: fermer,
           exemples: () =>
             feuille(
-              `<h2 style="margin-top:0">Exemples</h2><div class="list">${Object.entries(T.EX)
+              `<h2 style="margin-top:0">Exemples</h2><p class="mut">Remplace le build ${etat.slot + 1}.</p><div class="list">${Object.entries(
+                T.EX,
+              )
                 .map(([k, x]) => `<button data-a="exemple" data-v="${k}"><b>${x.n}</b><small>${x.d}</small></button>`)
                 .join('')}</div>`,
             ),
           exemple: (v) => {
-            etat.build = copie(T.EX[v].b);
+            etat.builds[etat.slot] = copie(T.EX[v].b);
+            poserRepere();
             fermer();
             vuePrep();
           },
-          bocal: (v) => {
-            etat.build.bocal = v;
+          slot: (v) => {
+            etat.slot = +v;
+            poserRepere();
             vuePrep();
           },
-          outil: (v) => {
-            etat.build.outil = v;
+          meteo: (v) => {
+            etat.meteo = v;
+            poserRepere();
             vuePrep();
           },
+          repere: () => {
+            poserRepere();
+            vuePrep();
+          },
+          voir: () => $('#labo').scrollIntoView({ behavior: 'smooth' }),
+          choixBocal: () =>
+            feuille(
+              `<h2 style="margin-top:0">Bocal</h2><div class="list">${T.BOCAUX.map((x) => `<button data-a="bocal" data-v="${x.id}" class="${bld().bocal === x.id ? 'on' : ''}"><b>${x.n}</b><small>${x.txt}</small></button>`).join('')}</div>`,
+            ),
+          choixOutil: () =>
+            feuille(
+              `<h2 style="margin-top:0">Outil de départ</h2><div class="list">${T.OUTILS.map((x) => {
+                const a = etat.coll.outils.includes(x.id);
+                return `<button data-a="outil" data-v="${x.id}" class="${bld().outil === x.id ? 'on' : ''}" ${a ? '' : 'disabled'}><b>${x.n}${a ? '' : ' (à débloquer)'}</b><small>${x.txt}</small></button>`;
+              }).join('')}</div>`,
+            ),
+          bocal: (v) =>
+            change((b) => {
+              b.bocal = v;
+            }),
+          outil: (v) =>
+            change((b) => {
+              b.outil = v;
+            }),
           piste: (v) => {
             if (v !== etat.piste) etat.essais = 0;
             etat.piste = v;
@@ -1326,27 +2416,92 @@
             etat.piste = null;
             vuePrep();
           },
-          espece: (v) => {
-            const b = etat.build,
-              s = T.esp(v),
-              a = etat.coll.especes.includes(v),
-              d = b.depart.includes(v),
-              r = b.reserve.includes(v);
+          taille: (v, d) =>
+            change((b) => {
+              b.tailles[v] = +d.w;
+            }),
+          ajout: (_, d) => {
+            const b = bld();
             feuille(
-              `<div class="ligne">${dessin(v)}<h2 style="margin:0">${s.n}</h2></div>${fiche(s)}<h2>Mutations possibles</h2>${s.muts.map((m) => `<p><b>${m[0]}</b><br><small>${m[1]}</small></p>`).join('')}${a ? `<div class="row"><button data-a="place" data-v="${v}" data-w="depart" class="${d ? 'on' : ''}" ${!d && b.depart.length > 2 ? 'disabled' : ''}>${!d && b.depart.length > 2 ? 'Départ complet' : 'Au départ'}</button><button data-a="place" data-v="${v}" data-w="reserve" class="${r ? 'on' : ''}" ${!r && b.reserve.length > 5 ? 'disabled' : ''}>${!r && b.reserve.length > 5 ? 'Réserve pleine' : 'En réserve'}</button>${d || r ? `<button data-a="place" data-v="${v}" data-w="">Retirer</button>` : ''}</div>` : '<p class="fort">À débloquer : mets-la en piste.</p>'}`,
+              `<h2 style="margin-top:0">${d.w === 'depart' ? 'Espèce de départ' : 'Espèce de réserve'}</h2><div class="list">${T.ESPECES.map(
+                (s) => {
+                  const a = etat.coll.especes.includes(s.id),
+                    ou = b.depart.includes(s.id) ? ' (au départ)' : b.reserve.includes(s.id) ? ' (en réserve)' : '';
+                  return `<button data-a="place" data-v="${s.id}" data-w="${d.w}" class="ligne" ${a && !b[d.w].includes(s.id) ? '' : 'disabled'}>${dessin(s.id)}<span><b>${s.n}${d.w === 'depart' ? `, ${T.COUT[s.id]} sève` : ''}${a ? ou : ' (à débloquer)'}</b><small>Mange ${FOOD[s.food]}${
+                    Object.keys(s.prod).length
+                      ? `, produit ${Object.keys(s.prod)
+                          .map((r) => T.RES[r])
+                          .join(' et ')}`
+                      : ''
+                  }. ${s.regle}</small></span></button>`;
+                },
+              ).join('')}</div>`,
             );
           },
-          place: (v, d) => {
-            const b = etat.build;
-            b.depart = b.depart.filter((x) => x !== v);
-            b.reserve = b.reserve.filter((x) => x !== v);
-            if (d.w) b[d.w].push(v);
-            fermer();
-            vuePrep();
+          espece: (v) => {
+            const b = bld(),
+              d = b.depart.includes(v);
+            feuille(
+              `<div class="ligne">${dessin(v)}<h2 style="margin:0">${nom(v)}</h2></div>${effets(v, d ? b : vide)}<h3>Mutations possibles en partie</h3>${T.esp(
+                v,
+              )
+                .muts.map((m) => `<p><b>${m[0]}</b> : ${m[1]}</p>`)
+                .join(
+                  '',
+                )}<div class="row"><button data-a="place" data-v="${v}" data-w="${d ? 'reserve' : 'depart'}" ${(d ? b.reserve.length > 5 : b.depart.length >= Math.min(5, T.places({ bocal: b.bocal }))) ? 'disabled' : ''}>${d ? 'Mettre en réserve' : 'Mettre au départ'}</button><button data-a="place" data-v="${v}" data-w="">Retirer</button></div>`,
+            );
           },
+          place: (v, d) =>
+            change((b) => {
+              b.depart = b.depart.filter((x) => x !== v);
+              b.reserve = b.reserve.filter((x) => x !== v);
+              if (d.w) b[d.w].push(v);
+            }),
+          greffe: (v, d) => {
+            const b = bld(),
+              g = b.greffes[v] || [],
+              i = +d.w;
+            feuille(
+              `<h2 style="margin-top:0">Greffe pour ${nom(v)}</h2><p class="mut">2 au plus par espèce. Il te reste ${T.bocal(b.bocal).seve - T.cout(b)} sève.</p><div class="list">${T.GREFFES.map(
+                (x) => {
+                  const n = copie(b);
+                  n.greffes[v] = [...g];
+                  n.greffes[v][i < g.length ? i : g.length] = x.id;
+                  const deja = g.includes(x.id),
+                    e = deja ? 0 : T.essai(n, etat.meteo).hist.at(-1) - etat.finEssai;
+                  return `<button data-a="poser" data-v="${v}" data-w="${i}" data-g="${x.id}" class="${g[i] === x.id ? 'on' : ''}" ${deja ? 'disabled' : ''}><b>${x.n}, ${x.c} sève${deja ? ' (posée)' : ''}</b><small>${txtGreffe(x)}</small>${deja ? '' : `<small>Essai : <span class="${e < 0 ? 'moins' : 'plus'}">${signe(e)} de masse</span></small>`}</button>`;
+                },
+              ).join(
+                '',
+              )}${g[i] ? `<button data-a="poser" data-v="${v}" data-w="${i}" data-g="">Retirer la greffe</button>` : ''}</div>`,
+            );
+          },
+          poser: (v, d) =>
+            change((b) => {
+              const g = (b.greffes[v] = b.greffes[v] || []),
+                i = Math.min(+d.w, g.length);
+              if (d.g) g[i] = d.g;
+              else g.splice(i, 1);
+            }),
+          lien: () => {
+            brouillon = {};
+            vueLien();
+          },
+          lienk: (v, d) => {
+            brouillon[d.w] = v;
+            vueLien();
+          },
+          lienok: () =>
+            change((b) => {
+              b.liens.push({ ...brouillon });
+            }),
+          delien: (v) =>
+            change((b) => {
+              b.liens.splice(+v, 1);
+            }),
           lancer: () => {
             fermer();
-            etat.partie = T.creer(etat.build, Math.floor(Math.random() * 4e9));
+            etat.partie = T.creer(bld(), Math.floor(Math.random() * 4e9));
             montrer();
             scrollTo(0, 0);
           },
@@ -1359,7 +2514,7 @@
           route: (v) => {
             etat.alertes = [];
             etat.alerte = '';
-            etat.partie.hist = [];
+            Object.assign(etat.partie, { hist: [], bilan: null });
             joue({ t: 'route', i: +v });
           },
           prendre: (v) => joue({ t: 'prendre', i: +v }),
@@ -1369,51 +2524,124 @@
             montrer();
             scrollTo(0, 0);
           },
-          pas: unJour,
+          pas: () => {
+            if (anim) return apresJour();
+            stop();
+            unJour();
+          },
           marche: () => {
-            if (minuterie) {
-              arreter();
-              majSaison();
+            if (marche) {
+              stop();
+              if (anim) apresJour();
+              else dessine();
             } else {
-              minuterie = setInterval(unJour, 1300);
-              unJour();
+              marche = true;
+              if (anim) dessine();
+              else {
+                clearTimeout(horloge);
+                unJour();
+              }
+            }
+          },
+          vite: () => {
+            etat.vite = !etat.vite;
+            if (etat.vite && anim) apresJour();
+            else dessine();
+          },
+          detail: () => {
+            stop();
+            if (anim) apresJour();
+            if (etat.partie.phase === 'saison') {
+              dessine();
+              vueDetail();
+            }
+          },
+          res: (v) => {
+            stop();
+            if (anim) apresJour();
+            if (etat.partie.phase === 'saison') {
+              dessine();
+              feuille(txtRes(v, etat.partie));
             }
           },
           arroser: () => {
             etat.alerte = '';
+            clearTimeout(horloge);
+            stop();
             etat.partie = T.agir(etat.partie, { t: 'geste', g: 'arroser' });
-            majSaison();
+            dessine();
           },
           geste: (v, d) => {
             fermer();
             etat.alerte = '';
             etat.partie = T.agir(etat.partie, { t: 'geste', g: d.g, id: v });
-            majSaison();
+            dessine();
           },
           fiche: (v) => {
+            if (etat.partie.phase === 'saison') {
+              stop();
+              if (anim) apresJour();
+              else dessine();
+            }
             const p = etat.partie,
               enJeu = p.phase === 'saison';
-            if (minuterie) {
-              arreter();
-              majSaison();
-            }
-            const s = T.vraie(p, v),
-              mu = (p.muts[v] || []).map((i) => T.esp(v).muts[i][0]);
+            if (!(v in p.pop) || !$('#sheet').hidden) return;
             feuille(
-              `<div class="ligne">${dessin(v)}<h2 style="margin:0">${s.n} : ${Math.round(p.pop[v])}</h2></div>${fiche(s)}${mu.length ? `<p class="fort">${mu.join(', ')}</p>` : ''}${enJeu ? `<p class="mut" style="margin-top:12px">Il te reste ${p.gestes} geste${p.gestes > 1 ? 's' : ''} cette saison.</p><div class="list"><button data-a="geste" data-g="isoler" data-v="${v}" ${p.gestes ? '' : 'disabled'}><b>Isoler</b><small>Rien ne peut la manger pendant 3 jours.</small></button><button data-a="geste" data-g="sacrifier" data-v="${v}" ${p.gestes ? '' : 'disabled'}><b>Sacrifier</b><small>La moitié meurt et devient ${Math.round(p.pop[v] / 2)} morts, à manger dès demain.</small></button></div>` : ''}`,
+              `<div class="ligne">${dessin(v)}<h2 style="margin:0">${nom(v)} : ${Math.round(p.pop[v])}</h2></div>${enJeu ? `<p class="mut">Il te reste ${p.gestes} geste${pl(p.gestes)} cette saison.</p><div class="list"><button data-a="geste" data-g="isoler" data-v="${v}" ${p.gestes ? '' : 'disabled'}><b>Isoler</b><small>Rien ne peut la manger pendant 3 jours.</small></button><button data-a="geste" data-g="sacrifier" data-v="${v}" ${p.gestes ? '' : 'disabled'}><b>Sacrifier</b><small>La moitié meurt et devient ${Math.round(p.pop[v] / 2)} morts, à manger dès demain.</small></button></div>${sesJour(v, p)}` : ''}${effets(v, p)}`,
             );
           },
         };
         document.addEventListener('click', (ev) => {
+          cacheBulle();
           const b = ev.target.closest('[data-a]');
           if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v, b.dataset);
           else if (ev.target.id === 'sheet' && $('#sheet [data-a=ferme]')) fermer();
         });
         document.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Escape' && $('#sheet [data-a=ferme]')) fermer();
+          if (ev.key === 'Escape') {
+            cacheBulle();
+            if ($('#sheet [data-a=ferme]')) fermer();
+          }
         });
+
+        // ── Bulles : souris et clavier ; au doigt, toucher ouvre la fiche complète ──
+        let cible = null;
+        function cacheBulle() {
+          cible = null;
+          $('#bulle').hidden = true;
+        }
+        function montreBulle(el, x, y) {
+          const cle = el.dataset.tip,
+            b = $('#bulle');
+          if (cle !== cible) {
+            cible = cle;
+            b.innerHTML = bulle(cle);
+            b.hidden = !b.innerHTML;
+          }
+          const w = b.offsetWidth,
+            h = b.offsetHeight;
+          b.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 16)) + 'px';
+          b.style.top = (y + 18 + h > innerHeight - 8 ? Math.max(8, y - h - 14) : y + 18) + 'px';
+        }
+        document.addEventListener('pointermove', (ev) => {
+          if (ev.pointerType !== 'mouse') return;
+          const el = ev.target.closest?.('[data-tip]');
+          if (el) montreBulle(el, ev.clientX, ev.clientY);
+          else if (cible) cacheBulle();
+        });
+        document.addEventListener('focusin', (ev) => {
+          const el = ev.target.closest('[data-tip]');
+          if (el && el.matches(':focus-visible')) {
+            const r = el.getBoundingClientRect();
+            montreBulle(el, r.left, r.bottom - 8);
+          }
+        });
+        document.addEventListener('focusout', cacheBulle);
+        document.addEventListener('scroll', cacheBulle, true);
+
         const depart = (d) => {
-          if (d && d.build) etat = d;
+          if (d && d.builds) etat = d;
+          poserRepere();
           montrer();
         };
         window.claude?.hot?.snapshot(() => etat);
