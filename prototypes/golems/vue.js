@@ -1,35 +1,47 @@
 // Scène 3D : golems faits de formes simples, animés à partir des événements du moteur.
 import * as T from './lib/three.module.min.js';
 import { MEMBRES, RAYON, calcul, ENNEMIS } from './moteur.js';
+import { mat, boite, cyl, boule, m, groupe } from './formes.js';
+import { REGIONS } from './monde.js';
+import { creerVillage, LIEUX } from './village.js';
 
-const mat = (c, x) => new T.MeshStandardMaterial({ color: c, roughness: 0.7, flatShading: true, ...x });
 const PAL = {
   moi: { corps: 0x1f8f8b, clair: 0xf3e6cf, sombre: 0x16494d },
   mannequin: { corps: 0xb98a55, clair: 0xe8cfa2, sombre: 0x6d4a2a },
   crabe: { corps: 0xd9482b, clair: 0xffc9a1, sombre: 0x7c2415 },
   veilleur: { corps: 0x6a56a8, clair: 0xe6d9ff, sombre: 0x332a57 },
+  fouisseur: { corps: 0x9a6b3f, clair: 0xf0d9a8, sombre: 0x4d3420 },
+  fele: { corps: 0x3f4a52, clair: 0xf08a3c, sombre: 0x23292e },
+  colosse: { corps: 0xb98f3a, clair: 0xf3dc97, sombre: 0x5a4218 },
 };
 const COEUR = { orage: 0x6fd3ff, braise: 0xff7a2b, ressort: 0xb6e84a };
 const ACIER = 0x8f9aa3;
-const boite = (x, y, z) => new T.BoxGeometry(x, y, z);
-const cyl = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n);
-const boule = (r) => new T.IcosahedronGeometry(r, 1);
-function m(geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-  const o = new T.Mesh(geo, c.isMaterial ? c : mat(c));
-  o.position.set(x, y, z);
-  o.rotation.set(rx, ry, rz);
-  o.castShadow = true;
-  o.receiveShadow = true;
-  return o;
-}
-const groupe = (...l) => {
-  const g = new T.Group();
-  g.add(...l);
-  return g;
-};
-
 // Chaque membre pointe vers +z depuis son attache.
 const FORMES = {
+  foret: (p) => {
+    const f = groupe(
+      m(new T.ConeGeometry(0.3, 1, 7), ACIER, 0, 0, 0, Math.PI / 2),
+      ...[0, 1, 2].map((i) => m(new T.TorusGeometry(0.28 - i * 0.08, 0.04, 5, 9), 0x59626b, 0, 0, -0.3 + i * 0.28)),
+    );
+    f.position.z = 1.1;
+    f.userData.tourne = 'z';
+    return [m(cyl(0.22, 0.26, 0.6), p.sombre, 0, 0, 0.3, Math.PI / 2), f];
+  },
+  volant: (p) => {
+    const v = groupe(
+      m(new T.TorusGeometry(0.5, 0.1, 6, 16), ACIER),
+      m(boite(0.95, 0.09, 0.09), p.clair),
+      m(boite(0.09, 0.95, 0.09), p.clair),
+    );
+    v.position.set(0, 0.5, 0);
+    v.userData.tourne = 'z';
+    return [m(boite(0.2, 0.5, 0.2), p.sombre, 0, 0.2, 0), v];
+  },
+  cloche: () => [
+    m(cyl(0.08, 0.08, 1), 0x7a5330, 0, 0, 0.5, Math.PI / 2),
+    m(cyl(0.22, 0.55, 0.8, 12), 0xd6a534, 0, -0.25, 1.1),
+    m(boule(0.16), 0x5a4218, 0, -0.68, 1.1),
+  ],
   marteau: (p) => [
     m(cyl(0.09, 0.09, 1.5), 0x7a5330, 0, 0, 0.75, Math.PI / 2),
     m(boite(0.95, 0.6, 0.6), ACIER, 0, 0, 1.5),
@@ -264,11 +276,13 @@ export function creerScene(canvas) {
     piste = m(cyl(RAYON + 1.6, RAYON + 2.1, 0.3, 40), 0xf0e3c8, 0, -0.15, 0),
     rond = m(new T.RingGeometry(3.2, 3.35, 40), 0xd8c39b, 0, 0.012, 0, -Math.PI / 2);
   for (const x of [terre, piste, rond]) x.castShadow = false;
-  sc.add(terre, piste, rond);
+  const arene = groupe(piste, rond),
+    village = creerVillage();
+  sc.add(terre, arene, village.g);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * 6.283,
       h = 1 + ((i * 7) % 5) * 0.55;
-    sc.add(
+    arene.add(
       m(boite(1.3, h, 0.9), i % 3 ? 0xe2d0ae : 0xd9482b, Math.cos(a) * 13, h / 2 - 0.3, Math.sin(a) * 13, 0, -a + 0.3),
     );
   }
@@ -314,8 +328,88 @@ export function creerScene(canvas) {
     Object.entries(b.m)
       .filter(([, id]) => id)
       .map(([slot, id]) => ({ slot, id }));
+  const decor = (k) => {
+    const d = REGIONS[k] || REGIONS.fouisseur;
+    arene.visible = mode !== 'village';
+    village.g.visible = mode === 'village';
+    terre.material.color.setHex(d.sol);
+    piste.material.color.setHex(d.piste);
+    sc.background.setHex(d.ciel);
+    sc.fog.color.setHex(d.ciel);
+  };
+  // Le golem du joueur se promène : même forme qu'un lutteur, pour réutiliser l'animation.
+  const promene = {
+    x: 0,
+    z: 2.5,
+    ang: 0,
+    chal: 0,
+    vac: 0,
+    stab: 99,
+    ko: 0,
+    va: 0,
+    vit: 2.4,
+    m: [],
+    but: null,
+    fin: null,
+  };
+  function placer(b) {
+    mode = 'village';
+    vider();
+    tourne = 0;
+    decor();
+    const g = golem(b.chassis, liste(b), PAL.moi, b.coeur);
+    g.incl = calcul(b).cote * 0.011;
+    g.g.scale.setScalar(0.62);
+    G = [g];
+    sc.add(g.g);
+  }
+  function aller(id, fin) {
+    promene.but = LIEUX[id].devant;
+    promene.fin = fin;
+  }
+  function marcher(dt) {
+    const q = promene;
+    q.va = 0;
+    if (!q.but) return;
+    const dx = q.but.x - q.x,
+      dz = q.but.z - q.z,
+      d = Math.hypot(dx, dz),
+      p = q.vit * 2 * dt;
+    if (d <= Math.max(p, 0.05)) {
+      const fin = q.fin;
+      q.but = q.fin = null;
+      fin?.();
+      return;
+    }
+    q.x += (dx / d) * p;
+    q.z += (dz / d) * p;
+    q.ang = Math.atan2(dx, dz);
+    q.va = 1;
+  }
+  function viserRayon(x, y) {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), cam);
+  }
+  // Toucher le village : renvoie le lieu visé, sinon envoie le golem à cet endroit.
+  function toucherVillage(x, y) {
+    viserRayon(x, y);
+    for (let o = ray.intersectObjects([village.g], true)[0]?.object; o; o = o.parent)
+      if (o.userData.lieu) return o.userData.lieu;
+    const s = ray.intersectObject(terre)[0]?.point;
+    if (s) {
+      const k = Math.min(1, 4.6 / Math.hypot(s.x, s.z));
+      promene.but = { x: s.x * k, z: s.z * k };
+      promene.fin = null;
+    }
+    return null;
+  }
+  function ecranLieu(id) {
+    v.copy(LIEUX[id].etiquette).project(cam);
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
+  }
   function atelier(b) {
     mode = 'atelier';
+    decor();
     vider();
     const g = golem(b.chassis, liste(b), PAL.moi, b.coeur);
     g.incl = calcul(b).cote * 0.011;
@@ -324,9 +418,13 @@ export function creerScene(canvas) {
   }
   function combat(b, en) {
     mode = 'combat';
+    decor(en);
     vider();
     tourne = 0.9;
-    G = [golem(b.chassis, liste(b), PAL.moi, b.coeur), golem(en, liste({ m: ENNEMIS[en].m }), PAL[en])];
+    G = [
+      golem(b.chassis, liste(b), PAL.moi, b.coeur),
+      golem(ENNEMIS[en].corps || en, liste({ m: ENNEMIS[en].m }), PAL[en], ENNEMIS[en].coeur),
+    ];
     G[0].incl = calcul(b).cote * 0.011;
     for (const x of G) sc.add(x.g);
   }
@@ -393,8 +491,12 @@ export function creerScene(canvas) {
     }
   }
   function maj(e, dt, reel) {
+    if (mode === 'village') {
+      marcher(dt);
+      village.anime(performance.now() / 1000);
+    }
     for (const [i, g] of G.entries()) {
-      const f = e && e.f[i],
+      const f = mode === 'village' ? promene : e && e.f[i],
         k = 1 - Math.exp(-reel * 14);
       if (f) {
         g.g.position.x += (f.x - g.g.position.x) * (g.pret ? k : 1);
@@ -447,7 +549,7 @@ export function creerScene(canvas) {
         });
       }
       g.g.traverse((o) => {
-        if (o.userData.tourne) o.rotation[o.userData.tourne] += dt * (o.userData.tourne === 'z' ? 1 : 12);
+        if (o.userData.tourne) o.rotation[o.userData.tourne] += dt * (o.parent === g.buste ? 1 : 12);
       });
       const peint = (grp, s) => {
         const e1 = (g.eclat[s] = Math.max(0, (g.eclat[s] || 0) - reel)),
@@ -506,12 +608,15 @@ export function creerScene(canvas) {
       but.addVectors(G[0].g.position, G[1].g.position).multiplyScalar(0.5);
       but.y = cam.aspect < 1.4 ? 2.1 : 1.6; // la scène descend pour rester sous le bandeau
       dv = 8.5 + G[0].g.position.distanceTo(G[1].g.position) * 0.85;
+    } else if (mode === 'village') {
+      but.set(promene.x * 0.4, 1.1, promene.z * 0.4 - 1.2);
+      dv = cam.aspect < 1.4 ? 17.5 : 18;
     } else but.set(0, 1.35, 0);
     dv *= Math.max(1, 1.25 / cam.aspect);
     const kc = 1 - Math.exp(-reel * 4);
     cible.lerp(but, kc);
     dist += (dv - dist) * kc;
-    const e2 = mode === 'combat' ? 0.5 : 0.24;
+    const e2 = { combat: 0.5, village: 0.42, atelier: 0.24 }[mode];
     cam.position.set(
       cible.x + Math.sin(tourne) * Math.cos(e2) * dist,
       cible.y + Math.sin(e2) * dist,
@@ -521,8 +626,7 @@ export function creerScene(canvas) {
     rendu.render(sc, cam);
   }
   function pointe(x, y) {
-    const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(new T.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), cam);
+    viserRayon(x, y);
     for (const t of ray.intersectObjects(
       G.map((g) => g.g),
       true,
@@ -551,6 +655,10 @@ export function creerScene(canvas) {
   return {
     atelier,
     combat,
+    village: placer,
+    aller,
+    toucherVillage,
+    ecranLieu,
     evenement,
     maj,
     pointe,

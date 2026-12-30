@@ -144,7 +144,6 @@ export const MEMBRES = {
     chal: 10,
     choc: 14,
     arrache: 1.6,
-    butin: 'crabe',
     txt: 'Arrachée au Grand Crabe. Dégâts multipliés par 1,6 sur les membres.',
   },
   carapace: {
@@ -153,7 +152,6 @@ export const MEMBRES = {
     pv: 255,
     garde: 0.55,
     renvoi: 0.15,
-    butin: 'crabe',
     txt: 'Arrachée au Grand Crabe. Encaisse 55 % des dégâts et en renvoie 15 %.',
   },
   oeil: {
@@ -166,7 +164,6 @@ export const MEMBRES = {
     chal: 7,
     choc: 2,
     tir: 1,
-    butin: 'veilleur',
     txt: 'Arraché au Veilleur. Rayon rapide à longue portée.',
   },
   helice: {
@@ -175,8 +172,37 @@ export const MEMBRES = {
     pv: 60,
     vite: 0.45,
     froid: 4,
-    butin: 'veilleur',
     txt: 'Arrachée au Veilleur. +45 % de vitesse, refroidit de 4 par seconde.',
+  },
+  foret: {
+    n: 'Foret',
+    masse: 15,
+    pv: 85,
+    deg: 9,
+    cad: 0.9,
+    por: 1.9,
+    chal: 5,
+    choc: 3,
+    perce: 1,
+    txt: 'Ignore les boucliers et la protection que les membres donnent au buste.',
+  },
+  volant: {
+    n: 'Volant',
+    masse: 16,
+    pv: 90,
+    rythme: 0.25,
+    txt: 'Tous tes membres frappent 25 % plus vite.',
+  },
+  cloche: {
+    n: 'Cloche',
+    masse: 26,
+    pv: 150,
+    deg: 16,
+    cad: 3,
+    por: 3.2,
+    chal: 8,
+    choc: 38,
+    txt: 'Peu de dégâts, mais son onde fait tomber presque tout le monde.',
   },
 };
 // Chaque organe est relié à une attache, sauf ceux qui agissent sur tout le golem.
@@ -215,6 +241,30 @@ export const ENNEMIS = {
     si: [],
     vise: 'buste',
   },
+  fouisseur: {
+    n: 'Le Fouisseur',
+    q: 'Petit et têtu. Son foret traverse les boucliers.',
+    corps: 'quatre',
+    pv: 170,
+    stab: 34,
+    vit: 2.2,
+    m: { g: 'foret', o: 'epines' },
+    si: [['toujours', 'contact']],
+    vise: 'buste',
+  },
+  fele: {
+    n: 'Le Fêlé',
+    q: 'Il s’emballe et finit par surchauffer. Tiens bon, puis frappe quand il se fige.',
+    corps: 'bipede',
+    coeur: 'braise',
+    pv: 250,
+    stab: 44,
+    vit: 2.9,
+    froid: 5,
+    m: { g: 'scie', d: 'marteau', o: 'volant' },
+    si: [['toujours', 'contact']],
+    vise: 'faible',
+  },
   crabe: {
     n: 'Le Grand Crabe',
     q: 'Très solide au contact. Sa carapace encaisse tant qu’elle tient.',
@@ -235,11 +285,24 @@ export const ENNEMIS = {
     si: [['toujours', 'distance']],
     vise: 'buste',
   },
+  colosse: {
+    n: 'Le Colosse',
+    q: 'Sa cloche te renverse. Arrache-la, ou sois assez stable pour l’ignorer.',
+    corps: 'quatre',
+    coeur: 'orage',
+    pv: 420,
+    stab: 72,
+    vit: 1.7,
+    m: { g: 'marteau', d: 'cloche', o: 'carapace', p: 'canon' },
+    si: [['toujours', 'contact']],
+    vise: 'armes',
+  },
 };
 
 // Poids, équilibre et vitesse d'un build : tout ce que l'atelier affiche.
 export function calcul(b) {
-  const c = CHASSIS[b.chassis];
+  const c = CHASSIS[b.chassis],
+    niv = (b.niv || 1) - 1;
   let masse = 0,
     cote = 0,
     haut = 0,
@@ -264,25 +327,27 @@ export function calcul(b) {
   const pench = Math.abs(cote);
   return {
     masse,
-    charge: c.charge,
+    charge: c.charge + niv * 4,
     cote,
     pench,
     froid,
-    pv: c.pv,
+    pv: c.pv + niv * 12,
     stab: Math.max(6, Math.round(stab - pench * 1.1 - haut * 0.35)),
     vit: c.vit * vite * (1 - 0.4 * Math.min(1, masse / c.charge)),
   };
 }
-const piece = (slot, id, o = []) => {
+// force : multiplicateur de forge (joueur) ou de rang (ennemi)
+const piece = (slot, id, o = [], force = 1, dur = force) => {
   const m = MEMBRES[id],
     a = (x) => o.filter((y) => y && y.id === x && y.vers === slot).length;
-  const pv = Math.round(m.pv * 1.8 ** a('renfort') * 0.75 ** a('engrenage'));
+  const pv = Math.round(m.pv * dur * 1.8 ** a('renfort') * 0.75 ** a('engrenage'));
   return {
     slot,
     id,
     pv,
     max: pv,
-    deg: (m.deg || 0) * 1.4 ** a('chaudiere'),
+    force,
+    deg: (m.deg || 0) * force * 1.4 ** a('chaudiere'),
     cad: m.cad / 1.35 ** a('engrenage'),
     chal: (m.chal || 0) * 1.6 ** a('chaudiere') * 0.45 ** a('eponge'),
     siphon: 0.25 * a('siphon'),
@@ -313,12 +378,14 @@ function lutteur(cote, d) {
     pench: d.pench,
     vit: d.vit,
     froid: d.froid,
+    rythme: 1 + d.m.reduce((s, p) => s + (MEMBRES[p.id].rythme || 0), 0),
     buste: { ...piece('buste', 'buste'), pv: d.pv, max: d.pv },
     m: d.m,
     st: { chutes: 0, surch: 0, subi: 0, inflige: 0, renvoi: 0, chalMax: 0 },
   };
 }
-export function creer(b, ennemi) {
+export const forge = (n = 0) => 1 + 0.08 * n;
+export function creer(b, ennemi, rang = 1) {
   const s = calcul(b),
     e = ENNEMIS[ennemi];
   const moi = lutteur(-1, {
@@ -326,10 +393,19 @@ export function creer(b, ennemi) {
     coeur: b.coeur,
     si: b.si,
     vise: b.vise,
-    m: CHASSIS[b.chassis].att.filter((a) => b.m[a.id]).map((a) => piece(a.id, b.m[a.id], b.o)),
+    m: CHASSIS[b.chassis].att
+      .filter((a) => b.m[a.id])
+      .map((a) => piece(a.id, b.m[a.id], b.o, forge(b.forge?.[b.m[a.id]]))),
   });
-  const lui = lutteur(1, { ...e, froid: 9, m: Object.entries(e.m).map(([k, id]) => piece(k, id)) });
-  return { ennemi, t: 0, f: [moi, lui], file: [], ev: [], fin: null };
+  const fd = 1 + 0.1 * (rang - 1),
+    fp = 1 + 0.2 * (rang - 1);
+  const lui = lutteur(1, {
+    froid: 9,
+    ...e,
+    pv: Math.round(e.pv * fp),
+    m: Object.entries(e.m).map(([k, id]) => piece(k, id, [], fd, fp)),
+  });
+  return { ennemi, rang, t: 0, f: [moi, lui], file: [], ev: [], fin: null };
 }
 
 const vif = (f) => f.m.filter((p) => p.pv > 0);
@@ -391,10 +467,10 @@ function touche(e, h) {
   let p = h.vers === 'buste' ? o.buste : o.m.find((x) => x.slot === h.vers && x.pv > 0) || o.buste;
   let n = h.n;
   if (p !== o.buste && M.arrache) n *= M.arrache;
-  if (p === o.buste) n *= 1 - 0.1 * vif(o).length;
+  if (p === o.buste && !M.perce) n *= 1 - 0.1 * vif(o).length;
   if (o.ko > 0) n *= 1.5;
   if (o.mode === 'garde') n *= 0.7;
-  const g = vif(o).find((x) => MEMBRES[x.id].garde && x !== p && o.ko <= 0);
+  const g = !M.perce && vif(o).find((x) => MEMBRES[x.id].garde && x !== p && o.ko <= 0);
   let bloque = 0;
   if (g) {
     bloque = n * MEMBRES[g.id].garde;
@@ -486,7 +562,7 @@ export function pas(e) {
     if (f.mode === 'souffler' || f.mode === 'repli') continue;
     for (const p of A) {
       const M = MEMBRES[p.id];
-      p.att -= DT * (1 + 0.04 * f.elan);
+      p.att -= DT * (1 + 0.04 * f.elan) * (vif(f).some((x) => MEMBRES[x.id].rythme) ? f.rythme : 1);
       if (p.att > 0 || d > M.por + 1) {
         if (p.att < 0) p.att = 0;
         continue;
@@ -494,7 +570,7 @@ export function pas(e) {
       if (M.vapeur && f.chal < 75) continue;
       let n = p.deg;
       if (M.vapeur) {
-        n = 75;
+        n = 75 * p.force;
         f.chal -= 60;
       }
       if (M.tour) {

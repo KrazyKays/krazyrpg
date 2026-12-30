@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>L'Atelier des Golems</title>
+    <title>Les Golems de Terrecuite</title>
     <meta
       name="claude:search"
-      content="Prototype jouable en 3D, en français. On assemble un golem pièce par pièce dans un atelier (châssis, cœur, membres, organes, instinct), puis on le regarde combattre dans une arène de pierre claire et on arrache des pièces à l'adversaire. Robot builder, combat automatique, theorycrafting."
+      content="Prototype jouable en 3D, en français. Un RPG où on assemble un golem pièce par pièce : village, quêtes, marchande, forge, niveaux et cinq régions. Le golem combat seul dans une arène et on arrache des pièces à l'adversaire. Robot builder, combat automatique, theorycrafting, village, quêtes."
     />
     <style>
       :root {
@@ -394,12 +394,87 @@
         font-size: 14px;
         pointer-events: none;
       }
+      .village #scene {
+        height: 44dvh;
+      }
+      #noms span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: #fffaf0e6;
+        border-radius: 9px;
+        padding: 1px 8px;
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .badge {
+        display: inline-block;
+        min-width: 20px;
+        margin-left: 6px;
+        border-radius: 10px;
+        background: var(--vif);
+        color: #fff;
+        font-style: normal;
+        text-align: center;
+        line-height: 20px;
+      }
+      .badge.fini {
+        background: var(--bon);
+      }
+      .bourse {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      .quete {
+        background: var(--bg2);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+      }
+      .quete .quete,
+      .list .quete {
+        margin: 0;
+      }
+      .list small b {
+        display: inline;
+      }
+      .quete p {
+        margin: 4px 0;
+      }
+      .quete > button {
+        width: 100%;
+        margin-top: 8px;
+      }
+      .rangs {
+        margin-top: 8px;
+      }
+      .rangs button {
+        padding: 5px;
+        background: var(--bg3);
+      }
+      .rangs .go {
+        background: var(--vif);
+      }
+      .rangs small {
+        color: inherit;
+      }
+      .pret {
+        box-shadow: inset 0 0 0 2px var(--bon);
+      }
+      .g2 button:disabled,
+      .list button:disabled {
+        opacity: 0.65;
+      }
       @media (min-width: 860px) {
         body {
           display: grid;
           grid-template-columns: minmax(0, 1fr) 470px;
         }
         #scene,
+        .village #scene,
         .lutte #scene {
           height: 100dvh;
         }
@@ -445,10 +520,11 @@
       <canvas id="c" aria-label="Vue 3D du golem"></canvas>
       <div id="hud"></div>
       <div id="flots"></div>
+      <div id="noms"></div>
       <div id="annonce" aria-live="polite"></div>
     </div>
     <main id="vue">
-      <h1>L'Atelier des Golems</h1>
+      <h1>Les Golems de Terrecuite</h1>
       <p>Chargement…</p>
     </main>
     <div id="sheet" hidden></div>

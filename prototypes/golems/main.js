@@ -1,17 +1,14 @@
-// Interface du prototype : atelier, combat, bilan. L'état reste en mémoire.
+// Interface du prototype : village, atelier, combat, bilan.
 import * as M from './moteur.js';
+import * as W from './monde.js';
 import { creerScene } from './vue.js';
 
 const $ = (q) => document.querySelector(q);
 const copie = (x) => JSON.parse(JSON.stringify(x));
 const { MEMBRES, ORGANES, CHASSIS, COEURS, ENNEMIS } = M;
 const signe = (x) => (x > 0 ? '+' : '') + x;
-let etat = {
-  builds: ['toupie', 'cocotte', 'ermite'].map((k) => copie(M.EXEMPLES[k].b)),
-  slot: 0,
-  butin: [],
-  records: {},
-};
+const CLE = 'krazyrpg.golems';
+let etat = W.neuf();
 let scene = null,
   e = null,
   lu = 0,
@@ -24,13 +21,41 @@ let scene = null,
   repere = null,
   avant = 0;
 const bld = () => etat.builds[etat.slot];
+// Un build tel qu'il combat : avec la forge et le niveau du joueur
+const equipe = (b) => ({ ...b, forge: etat.forge, niv: etat.niv });
+const calcul = (b) => M.calcul(equipe(b));
+const banc = (b) => M.banc(equipe(b));
+const sauver = () => {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(etat));
+  } catch {
+    // Stockage refusé (navigation privée, page intégrée) : la partie reste en mémoire.
+  }
+};
+const relire = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CLE));
+  } catch {
+    return null;
+  }
+};
+const plus = (id) => (etat.forge[id] ? ` +${etat.forge[id]}` : '');
+const FEM = ['pince', 'colossale', 'carapace', 'helice', 'scie', 'soupape', 'cloche'];
+const accord = (id, mot) => mot + (id === 'epines' ? 'es' : FEM.includes(id) ? 'e' : '');
 const nomSlot = (b, s) => CHASSIS[b.chassis].att.find((a) => a.id === s)?.n || s;
-const dispo = (id) => !MEMBRES[id].cache && (!MEMBRES[id].butin || etat.butin.includes(id));
+const dispo = (id) => W.possede(etat, id);
 
 const feuille = (h, ferme = true) => {
   $('#sheet').innerHTML =
     `<div role="dialog" aria-modal="true">${h}${ferme ? '<button data-a="ferme" style="width:100%;text-align:center;margin-top:10px">Fermer</button>' : ''}</div>`;
   $('#sheet').hidden = false;
+};
+// Rouvre un lieu après un achat sans perdre sa place dans la liste
+const rouvrir = (l, mot) => {
+  const y = $('#sheet > div').scrollTop;
+  vueVillage();
+  feuilleLieu(l, mot);
+  $('#sheet > div').scrollTop = y;
 };
 const ferme = () => {
   $('#sheet').hidden = true;
@@ -43,18 +68,21 @@ const fiche = (id) => {
 
 // ── Atelier ──
 function vueAtelier() {
+  ecran = 'atelier';
+  sauver();
   document.body.className = '';
+  $('#noms').innerHTML = '';
   $('#hud').innerHTML = $('#annonce').innerHTML = $('#flots').innerHTML = '';
   const b = bld(),
-    s = M.calcul(b),
-    t = M.banc(b),
-    base = M.calcul({ ...b, m: {}, o: [] }),
+    s = calcul(b),
+    t = banc(b),
+    base = calcul({ ...b, m: {}, o: [] }),
     trop = s.masse > s.charge,
     sans = !Object.values(b.m).some((id) => id && MEMBRES[id].cad);
   if (!repere || repere.slot !== etat.slot) repere = { slot: etat.slot, deg: t.deg };
   const d = t.deg - repere.deg,
     bloque = trop ? 'Trop lourd' : sans ? 'Ajoute une arme' : '';
-  $('#vue').innerHTML = `<div class="tete"><h1>L'Atelier des Golems</h1><button data-a="aide">Aide</button></div>
+  $('#vue').innerHTML = `<div class="tete"><h1>Ton atelier</h1><button data-a="village">Village</button></div>
   <div class="g3">${etat.builds.map((x, i) => `<button data-a="slot" data-v="${i}" class="${i === etat.slot ? 'on' : ''}" aria-pressed="${i === etat.slot}">Golem ${i + 1}</button>`).join('')}</div>
   <div class="mes"><span>Poids</span>${jauge((s.masse / s.charge) * 100, trop ? 'r' : '')}<b class="${trop ? 'moins' : ''}">${s.masse} / ${s.charge}</b>
   <span>Stabilité</span>${jauge(s.stab, s.stab < 30 ? 'r' : '')}<b class="${s.stab < 30 ? 'moins' : ''}">${s.stab}</b><span>Vitesse</span>${jauge(s.vit * 25)}<b>${s.vit.toFixed(1).replace('.', ',')}</b></div>
@@ -64,7 +92,7 @@ function vueAtelier() {
     .map((a) => {
       const id = b.m[a.id],
         li = b.o.filter((x) => x && x.vers === a.id).map((x) => ORGANES[x.id].n);
-      return `<button data-a="attache" data-v="${a.id}"><small>${a.n}${li.length ? `, relié à : ${li.join(', ')}` : ''}</small><b>${id ? MEMBRES[id].n : 'Vide'}</b>${id ? `<small>${MEMBRES[id].txt}</small>` : ''}</button>`;
+      return `<button data-a="attache" data-v="${a.id}"><small>${a.n}${li.length ? `, relié à : ${li.join(', ')}` : ''}</small><b>${id ? MEMBRES[id].n + plus(id) : 'Vide'}</b>${id ? `<small>${MEMBRES[id].txt}</small>` : ''}</button>`;
     })
     .join('')}</div>
   <h2>Organes</h2><div class="list">${[0, 1, 2]
@@ -76,54 +104,54 @@ function vueAtelier() {
   <h2>Châssis</h2><div class="g2">${Object.entries(CHASSIS)
     .map(
       ([k, c]) =>
-        `<button data-a="chassis" data-v="${k}" class="${b.chassis === k ? 'on' : ''}" aria-pressed="${b.chassis === k}"><b>${c.n}</b><small>${c.txt}</small></button>`,
+        `<button data-a="chassis" data-v="${k}" class="${b.chassis === k ? 'on' : ''}" aria-pressed="${b.chassis === k}" ${dispo(k) ? '' : 'disabled'}><b>${c.n}</b><small>${c.txt}${ou(k)}</small></button>`,
     )
     .join('')}</div>
   <h2>Cœur</h2><div class="list">${Object.entries(COEURS)
     .map(
       ([k, c]) =>
-        `<button data-a="coeur" data-v="${k}" class="${b.coeur === k ? 'on' : ''}" aria-pressed="${b.coeur === k}"><b>${c.n}</b><small>${c.txt}</small></button>`,
+        `<button data-a="coeur" data-v="${k}" class="${b.coeur === k ? 'on' : ''}" aria-pressed="${b.coeur === k}" ${dispo(k) ? '' : 'disabled'}><b>${c.n}</b><small>${c.txt}${ou(k)}</small></button>`,
     )
     .join('')}</div>
   <h2>Instinct</h2><small style="margin-bottom:8px">La première règle vraie s'applique. Sinon, il va au contact.</small>
   ${b.si.map(([si, al], i) => `<div class="regle"><select data-r="${i}" data-w="0" id="si${i}" aria-label="Condition ${i + 1}">${opts(M.SI, si)}</select><select data-r="${i}" data-w="1" id="al${i}" aria-label="Action ${i + 1}">${opts(M.ALORS, al)}</select><button data-a="oteregle" data-v="${i}" aria-label="Retirer la règle ${i + 1}">✕</button></div>`).join('')}
   ${b.si.length < 3 ? '<button data-a="regle" style="width:100%;text-align:center">+ Ajouter une règle</button>' : ''}
   <p style="margin-top:10px"><label for="vise">Il vise en priorité</label><select id="vise">${opts(M.VISEES, b.vise)}</select></p>
-  <h2>Pièces arrachées</h2><small>${Object.entries(MEMBRES)
-    .filter(([, m]) => m.butin)
-    .map(([k, m]) => `${etat.butin.includes(k) ? `<b class="plus">${m.n}</b>` : `${m.n} (${ENNEMIS[m.butin].n})`}`)
-    .join(', ')}.</small>
-  <button data-a="tout" style="margin-top:8px">Tout débloquer pour tester</button>
-  <small style="margin-top:20px">Prototype. La question : construire ton golem puis le regarder se battre, est-ce amusant ? Rien n'est sauvegardé.</small>
   <div class="barre"><div class="row">${
     bloque
       ? `<button class="go" disabled>${bloque}</button>`
-      : Object.entries(ENNEMIS)
-          .map(
-            ([k, x]) =>
-              `<button data-a="combat" data-v="${k}" class="${k === 'mannequin' ? '' : 'go'}">${x.n}${etat.records[k] ? `<small style="color:inherit">${etat.records[k]} s</small>` : ''}</button>`,
-          )
-          .join('')
+      : '<button data-a="combat" data-v="mannequin">Mannequin</button><button class="go" data-a="carte">Partir au combat</button>'
   }</div></div>`;
-  scene?.atelier(b);
+  scene?.atelier(equipe(b));
 }
+const ou = (id) => (dispo(id) ? '' : `<br><b>Pour l’obtenir : ${W.source(id)}</b>`);
 const opts = (o, v) =>
   Object.entries(o)
     .map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`)
     .join('');
-const AIDE = `<h2>Comment jouer</h2><p><b>Tu construis, il se bat.</b> Chaque pièce a un poids. Trop d'un côté, il penche et tombe. Trop de coups, il chauffe et se fige à 100.</p><p><b>Arrache les pièces adverses.</b> Une pièce arrachée disparaît du combat, et elle est à toi si tu gagnes. Chaque membre encore en place protège aussi le buste de 10 %.</p><p><b>En combat</b>, touche une pièce adverse pour la viser. Surchauffe donne +50 % de dégâts pendant 4 s mais ajoute de la chaleur. Repli fait reculer et refroidir.</p><p>Il n'y a aucun hasard : même golem, mêmes ordres, même combat.</p><h2>Exemples</h2><p>Remplacent le golem affiché. Aucun n'est optimisé.</p><div class="list">${Object.entries(
-  M.EXEMPLES,
-)
-  .map(([k, x]) => `<button data-a="exemple" data-v="${k}"><b>${x.n}</b><small>${x.d}</small></button>`)
-  .join('')}</div>`;
+const manque = (b) =>
+  [...new Set([b.chassis, b.coeur, ...Object.values(b.m), ...b.o.filter(Boolean).map((o) => o.id)])].filter(
+    (id) => !dispo(id),
+  );
+const aide =
+  () => `<h2>Comment jouer</h2><p><b>Le village.</b> Touche un lieu ou un habitant. Un « ! » annonce une quête, un « ? » une récompense à réclamer.</p><p><b>Tu construis, il se bat.</b> Chaque pièce a un poids. Trop d'un côté, il penche et tombe. Trop de coups, il chauffe et se fige à 100.</p><p><b>Arrache les pièces adverses.</b> Si tu gagnes, une pièce arrachée est à toi. Si tu l'as déjà, elle devient de la ferraille pour la forge. Chaque membre en place protège aussi le buste de 10 %.</p><p><b>En combat</b>, touche une pièce adverse pour la viser. Surchauffe donne +50 % de dégâts pendant 4 s mais ajoute de la chaleur. Repli fait reculer et refroidir.</p><p><b>Niveaux.</b> Chacun donne +12 de buste et +4 de charge. Une défaite rapporte aussi un peu d'expérience.</p><p>Il n'y a aucun hasard : même golem, mêmes ordres, même combat.</p>
+<h2>Exemples de golems</h2><p>Remplacent le golem affiché. Aucun n'est optimisé.</p><div class="list">${Object.entries(
+    M.EXEMPLES,
+  )
+    .map(([k, x]) => {
+      const q = manque(x.b);
+      return `<button data-a="exemple" data-v="${k}" ${q.length ? 'disabled' : ''}><b>${x.n}</b><small>${x.d}${q.length ? `<br>Il te manque : ${q.map(W.nomDe).join(', ')}` : ''}</small></button>`;
+    })
+    .join('')}</div>
+<h2>Pour tester</h2><div class="g2"><button data-a="tout">Tout débloquer<small>Pièces, régions et 2 000 or</small></button><button data-a="recommencer">Nouvelle partie<small>Efface ta progression</small></button></div>`;
 // Écart de dégâts, poids et stabilité si on applique un changement
 function ecart(f) {
   const b = bld(),
     n = copie(b);
   f(n);
-  const a = M.calcul(b),
-    z = M.calcul(n),
-    d = M.banc(n).deg - M.banc(b).deg,
+  const a = calcul(b),
+    z = calcul(n),
+    d = banc(n).deg - banc(b).deg,
     l = (v, t, inv) => (v ? `<span class="${v > 0 !== !!inv ? 'plus' : 'moins'}">${signe(v)} ${t}</span>` : '');
   return (
     [l(d, 'dégâts en 20 s'), l(z.masse - a.masse, 'poids', 1), l(z.stab - a.stab, 'stabilité')]
@@ -141,10 +169,149 @@ function change(f) {
   vueAtelier();
 }
 
-// ── Combat ──
-function lancer(k) {
+// ── Village ──
+const NOMS = {
+  atelier: ['Ton atelier', 'Monter ton golem'],
+  forge: ['La forge', 'Basile : améliorer tes pièces'],
+  place: ['La grand-place', 'Maud : les affaires du village'],
+  echoppe: ['L’échoppe', 'Ninon : acheter des pièces'],
+  porte: ['La porte', 'Aristide : défis et départs au combat'],
+};
+let ecran = 'village';
+const pnjDe = (lieu) => Object.keys(W.PNJ).find((p) => W.PNJ[p].lieu === lieu);
+const signal = (lieu) => {
+  const l = pnjDe(lieu) ? W.quetesDe(etat, pnjDe(lieu)).map((q) => W.etatQuete(etat, q)) : [];
+  return l.includes('faite') ? '?' : l.includes('offerte') ? '!' : '';
+};
+const badge = (s) =>
+  s
+    ? `<i class="badge ${s === '?' ? 'fini' : ''}" aria-label="${s === '?' ? 'récompense à réclamer' : 'quête à prendre'}">${s}</i>`
+    : '';
+const bourse = () =>
+  `<div class="bourse"><span>Niveau <b>${etat.niv}</b></span><span><b>${etat.or}</b> or</span><span><b>${etat.fer}</b> ferraille</span></div>`;
+function vueVillage() {
+  ecran = 'village';
+  e = null;
   ferme();
-  e = M.creer(bld(), k);
+  sauver();
+  document.body.className = 'village';
+  $('#hud').innerHTML = $('#annonce').innerHTML = $('#flots').innerHTML = '';
+  $('#noms').innerHTML = Object.keys(NOMS)
+    .map((l) => `<span data-l="${l}">${l === 'atelier' ? 'Atelier' : W.PNJ[pnjDe(l)].n}${badge(signal(l))}</span>`)
+    .join('');
+  const q = Object.keys(W.QUETES).filter((id) => ['cours', 'faite'].includes(etat.quetes[id])),
+    finies = Object.values(etat.quetes).filter((x) => x === 'rendue').length;
+  $('#vue').innerHTML = `<div class="tete"><h1>Terrecuite</h1><button data-a="aide">Aide</button></div>${bourse()}
+  <small>Expérience ${etat.xp} / ${W.xpNiveau(etat.niv)}</small>${jauge((etat.xp / W.xpNiveau(etat.niv)) * 100)}
+  <h2>Tes quêtes <small style="display:inline">${finies} sur ${Object.keys(W.QUETES).length} terminées</small></h2>
+  ${
+    q.length
+      ? `<div class="list">${q
+          .map((id) => {
+            const x = W.QUETES[id],
+              f = etat.quetes[id] === 'faite';
+            return `<button data-a="${f ? 'lieu' : 'carte'}" data-v="${f ? W.PNJ[x.de].lieu : ''}" class="${f ? 'pret' : ''}"><b>${x.n}</b><small>${f ? `Accomplie ! Va voir ${W.PNJ[x.de].n}.` : `${x.but}.`}</small></button>`;
+          })
+          .join('')}</div>`
+      : `<p>${finies === Object.keys(W.QUETES).length ? 'Terrecuite est en paix. Il reste les rangs 2 à 5 de chaque adversaire.' : 'Aucune en cours. Les habitants marqués « ! » ont besoin de toi.'}</p>`
+  }
+  <h2>Où aller</h2><div class="list">${Object.entries(NOMS)
+    .map(
+      ([l, [n, d]]) => `<button data-a="lieu" data-v="${l}"><b>${n}${badge(signal(l))}</b><small>${d}</small></button>`,
+    )
+    .join('')}</div>
+  <div class="barre"><div class="row"><button data-a="lieu" data-v="atelier">Atelier</button><button class="go" data-a="carte">Partir au combat</button></div></div>`;
+  scene.village(equipe(bld()));
+}
+const don = (d) =>
+  [
+    d.or && `${d.or} or`,
+    d.fer && `${d.fer} ferraille`,
+    ...[d.chassis, d.coeur, d.organe].filter(Boolean).map((x) => `<b>${W.nomDe(x)}</b>`),
+    '40 d’expérience',
+  ]
+    .filter(Boolean)
+    .join(', ');
+function feuilleLieu(l, mot = '') {
+  if (l === 'atelier') return (ferme(), vueAtelier(), scrollTo(0, 0));
+  const p = pnjDe(l),
+    P = W.PNJ[p],
+    qs = W.quetesDe(etat, p).filter((id) => W.etatQuete(etat, id) !== 'rendue');
+  feuille(`<h2>${P.n}, ${P.r}</h2>${bourse()}<p class="dit">« ${mot || P.bonjour} »</p>
+  ${qs
+    .map((id) => {
+      const q = W.QUETES[id],
+        s = W.etatQuete(etat, id);
+      return `<div class="quete"><b>${q.n}</b><p>« ${q.dit} »</p><small>But : ${q.but}.</small><small>Récompense : ${don(q.don)}.</small>${
+        s === 'offerte'
+          ? `<button class="go" data-a="accepter" data-v="${id}">Accepter</button>`
+          : s === 'faite'
+            ? `<button class="go" data-a="rendre" data-v="${id}">Réclamer la récompense</button>`
+            : '<small class="plus"><b>En cours</b></small>'
+      }</div>`;
+    })
+    .join('')}${qs.length ? '' : '<p>Pas de quête pour toi ici en ce moment.</p>'}
+  ${l === 'echoppe' ? etal() : l === 'forge' ? enclume() : l === 'porte' ? '<button class="go" data-a="carte" style="width:100%">Partir au combat</button>' : ''}`);
+}
+const etal = () =>
+  `<h2>À vendre</h2><div class="list">${Object.entries(W.PRIX)
+    .map(([id, prix]) => {
+      const a = dispo(id),
+        o = ORGANES[id];
+      return `<button data-a="acheter" data-v="${id}" ${a || etat.or < prix ? 'disabled' : ''}><b>${W.nomDe(id)} : ${a ? 'déjà à toi' : `${prix} or`}</b><small>${o ? `Organe. ${o.txt}` : fiche(id)}</small></button>`;
+    })
+    .join('')}</div>`;
+const enclume = () =>
+  `<h2>Améliorer</h2><small style="margin-bottom:8px">Chaque niveau : +8 % de dégâts et de solidité, sur tous tes golems. Arracher une pièce que tu as déjà donne de la ferraille.</small><div class="list">${etat.acquis
+    .filter((id) => MEMBRES[id])
+    .map((id) => {
+      const c = W.coutForge(etat, id),
+        ok = c && etat.or >= c.or && etat.fer >= c.fer;
+      return `<button data-a="forger" data-v="${id}" ${ok ? '' : 'disabled'}><b>${MEMBRES[id].n}${plus(id)}</b><small>${c ? `${c.or} or et ${c.fer} ferraille` : 'Au maximum'}</small></button>`;
+    })
+    .join('')}</div>`;
+function carte() {
+  const b = bld(),
+    s = calcul(b),
+    non =
+      s.masse > s.charge
+        ? 'Ton golem est trop lourd'
+        : !Object.values(b.m).some((id) => MEMBRES[id]?.cad)
+          ? 'Ton golem n’a pas d’arme'
+          : '';
+  feuille(
+    `<h2>Où aller combattre ?</h2>${non ? `<p class="moins"><b>${non} : passe par l’atelier.</b></p>` : ''}<div class="list">${Object.entries(
+      W.REGIONS,
+    )
+      .map(([k, R]) => {
+        const E = ENNEMIS[k],
+          max = W.rangMax(etat, k);
+        if (!W.ouverte(etat, k))
+          return `<div class="quete"><b>${R.n}</b><small>Fermé. Termine d’abord « ${W.QUETES[R.apres].n} » pour ${W.PNJ[W.QUETES[R.apres].de].n}.</small></div>`;
+        const q = Object.keys(W.QUETES).filter(
+          (id) => etat.quetes[id] === 'cours' && (W.QUETES[id].ou === k || !W.QUETES[id].ou),
+        );
+        return `<div class="quete"><b>${R.n} : ${E.n}</b><small>${E.q}</small><small>Pièces : ${[...new Set(Object.values(E.m))].map((id) => (dispo(id) ? MEMBRES[id].n : `<b class="plus">${MEMBRES[id].n} (nouveau)</b>`)).join(', ')}</small>
+      ${q.map((id) => `<small><b>Quête : ${W.QUETES[id].but}</b></small>`).join('')}
+      <div class="row rangs">${Array.from({ length: max }, (_, i) => i + 1)
+        .map(
+          (n) =>
+            `<button class="${n === max ? 'go' : ''}" data-a="combat" data-v="${k}" data-w="${n}" ${non ? 'disabled' : ''}>Rang ${n}<small>${W.gainRang(R.or, n)} or</small></button>`,
+        )
+        .join('')}</div></div>`;
+      })
+      .join('')}</div>`,
+  );
+}
+
+// ── Combat ──
+let rang = 1;
+function lancer(k, d) {
+  ferme();
+  ecran = 'combat';
+  rang = +d.w || 1;
+  $('#noms').innerHTML = '';
+  e = M.creer(equipe(bld()), k, rang);
   lu = 0;
   acc = 0;
   pause = false;
@@ -152,10 +319,10 @@ function lancer(k) {
   prets = { force: 0, repli: 0 };
   finT = 0;
   document.body.className = 'lutte';
-  scene.combat(bld(), k);
+  scene.combat(equipe(bld()), k);
   scene.viser(null);
   $('#flots').innerHTML = '';
-  dire(ENNEMIS[k].n, 1.5);
+  dire(ENNEMIS[k].n + (rang > 1 ? `, rang ${rang}` : ''), 1.5);
   $('#vue').innerHTML =
     `<p><small>${ENNEMIS[k].q}</small> <b id="temps"></b></p><div class="row"><button data-a="ordre" data-v="force" id="o-force"></button><button data-a="ordre" data-v="repli" id="o-repli"></button></div><div class="row" style="margin-top:7px"><button data-a="pause" id="o-pause"></button><button data-a="vitesse" id="o-vitesse"></button><button data-a="quitter">Quitter</button></div><h2 id="titreP">Touche une pièce à viser</h2><div class="pieces" id="lui"></div><h2>Ton golem</h2><div class="pieces" id="moi"></div>`;
   scrollTo(0, 0);
@@ -239,17 +406,7 @@ function lire() {
     if (x.k === 'casse') {
       ralenti = 0.8;
       dire(
-        `${MEMBRES[x.id].n} ${x.qui > 0 ? 'arrachée à l’ennemi !' : 'perdue !'}`
-          .replace(
-            'arrachée',
-            ['Pince', 'Pince colossale', 'Carapace', 'Hélice'].includes(MEMBRES[x.id].n) ? 'arrachée' : 'arraché',
-          )
-          .replace(
-            'perdue',
-            ['Pince', 'Pince colossale', 'Carapace', 'Hélice', 'Scie', 'Soupape', 'Épines'].includes(MEMBRES[x.id].n)
-              ? 'perdue'
-              : 'perdu',
-          ),
+        `${MEMBRES[x.id].n} ${x.qui > 0 ? `${accord(x.id, 'arraché')} à l’ennemi !` : `${accord(x.id, 'perdu')} !`}`,
       );
     }
     if (x.k === 'chute') dire(x.qui < 0 ? 'Ton golem tombe !' : 'L’ennemi est à terre !');
@@ -266,13 +423,10 @@ function bilan() {
     k = e.ennemi,
     inerte = ENNEMIS[k].inerte,
     gagne = e.fin === 'victoire',
-    gains = gagne
-      ? b.m.filter((p) => p.pv <= 0 && MEMBRES[p.id].butin && !etat.butin.includes(p.id)).map((p) => p.id)
-      : [];
-  etat.butin.push(...gains);
-  if (gagne) etat.records[k] = Math.min(etat.records[k] || 999, Math.round(e.t));
-  const rate = gagne ? b.m.filter((p) => p.pv > 0 && MEMBRES[p.id].butin && !etat.butin.includes(p.id)) : [],
+    rate = gagne ? b.m.filter((p) => p.pv > 0 && !dispo(p.id)) : [],
+    g = W.finCombat(etat, W.resume(e)),
     armes = a.m.filter((p) => MEMBRES[p.id].cad);
+  sauver();
   const w = [];
   if (a.st.surch)
     w.push(
@@ -304,10 +458,14 @@ function bilan() {
     tot = a.st.inflige || 1;
   feuille(
     `<h1>${gagne ? `Victoire en ${Math.round(e.t)} s` : inerte ? 'Bilan du mannequin' : e.fin === 'défaite' ? `Détruit après ${Math.round(e.t)} s` : 'Combat interrompu'}</h1><p>${gagne || inerte ? '' : `Il lui restait ${Math.ceil(b.buste.pv)} de buste. `}${Math.round(a.st.inflige)} dégâts infligés, ${Math.round(a.st.subi)} subis.</p>
-  ${gains.length ? `<p class="plus"><b>Récupéré : ${gains.map((g) => MEMBRES[g].n).join(' et ')}.</b></p>` : ''}${rate.length ? `<p><b>Encore à prendre :</b> ${rate.map((p) => MEMBRES[p.id].n).join(', ')}. Arrache-les avant de détruire le buste.</p>` : ''}
-  <div class="row"><button class="go" data-a="atelier">Retour à l’atelier</button><button data-a="combat" data-v="${k}">Recommencer</button></div>
+  ${inerte ? '' : `<p><b>Gains : ${[g.or && `${g.or} or`, g.fer && `${g.fer} ferraille`, `${g.xp} d’expérience`].filter(Boolean).join(', ')}.</b></p>`}
+  ${g.niveaux ? `<p class="plus"><b>Niveau ${etat.niv} ! +${12 * g.niveaux} de buste, +${4 * g.niveaux} de charge.</b></p>` : ''}
+  ${g.pieces.length ? `<p class="plus"><b>Nouvelle pièce : ${g.pieces.map(W.nomDe).join(' et ')}.</b></p>` : ''}
+  ${g.quetes.map((id) => `<p class="plus"><b>Quête accomplie : ${W.QUETES[id].n}. Va voir ${W.PNJ[W.QUETES[id].de].n}.</b></p>`).join('')}
+  ${rate.length ? `<p><b>Encore à prendre :</b> ${rate.map((p) => MEMBRES[p.id].n).join(', ')}. Arrache-les avant de détruire le buste.</p>` : ''}
+  <div class="row"><button class="${g.quetes.length ? 'go' : ''}" data-a="village">Village</button><button class="${g.quetes.length || gagne ? '' : 'go'}" data-a="atelier">Atelier</button><button data-a="combat" data-v="${k}" data-w="${rang}">Rejouer</button></div>
   ${w.length ? `<h2>Ce qui t’a coûté cher</h2>${w.map((x) => `<p>${x}</p>`).join('')}` : ''}
-  <h2>Tes pièces</h2><table class="bilan"><tr><th>Pièce</th><th>Dégâts</th><th>Solidité</th></tr>${a.m.map((p) => `<tr><td>${MEMBRES[p.id].n}</td><td>${Math.round(p.inflige)} (${Math.round((p.inflige / tot) * 100)} %)</td><td class="${p.pv > 0 ? '' : 'moins'}">${p.pv > 0 ? `${Math.ceil(p.pv)} / ${p.max}` : 'arraché'}</td></tr>`).join('')}${a.buste.inflige ? `<tr><td>Coups de tête</td><td>${Math.round(a.buste.inflige)} (${Math.round((a.buste.inflige / tot) * 100)} %)</td><td></td></tr>` : ''}${a.st.renvoi ? `<tr><td>Dégâts renvoyés</td><td>${Math.round(a.st.renvoi)}</td><td></td></tr>` : ''}</table>
+  <h2>Tes pièces</h2><table class="bilan"><tr><th>Pièce</th><th>Dégâts</th><th>Solidité</th></tr>${a.m.map((p) => `<tr><td>${MEMBRES[p.id].n}</td><td>${Math.round(p.inflige)} (${Math.round((p.inflige / tot) * 100)} %)</td><td class="${p.pv > 0 ? '' : 'moins'}">${p.pv > 0 ? `${Math.ceil(p.pv)} / ${p.max}` : accord(p.id, 'arraché')}</td></tr>`).join('')}${a.buste.inflige ? `<tr><td>Coups de tête</td><td>${Math.round(a.buste.inflige)} (${Math.round((a.buste.inflige / tot) * 100)} %)</td><td></td></tr>` : ''}${a.st.renvoi ? `<tr><td>Dégâts renvoyés</td><td>${Math.round(a.st.renvoi)}</td><td></td></tr>` : ''}</table>
   ${
     tl.length
       ? `<h2>Déroulé</h2><ol>${tl
@@ -340,18 +498,65 @@ function image(t) {
     if (diT > 0 && (diT -= reel) <= 0) $('#annonce').innerHTML = '';
   }
   scene.maj(e, dt, reel);
+  if (ecran === 'village')
+    for (const s of $('#noms').children) {
+      const p = scene.ecranLieu(s.dataset.l);
+      s.style.transform = `translate(-50%, -50%) translate(${p.x * c.clientWidth}px, ${p.y * c.clientHeight}px)`;
+    }
   requestAnimationFrame(image);
 }
 
 const ACT = {
   ferme,
-  aide: () => feuille(AIDE),
+  aide: () => feuille(aide()),
+  village: () => {
+    vueVillage();
+    scrollTo(0, 0);
+  },
+  lieu: (v) => {
+    ferme();
+    scene.aller(v);
+    feuilleLieu(v);
+  },
+  carte,
+  accepter: (v) => {
+    W.accepter(etat, v);
+    vueVillage();
+    feuilleLieu(W.PNJ[W.QUETES[v].de].lieu, 'Je compte sur toi.');
+  },
+  rendre: (v) => {
+    const n = W.rendre(etat, v);
+    if (!n) return;
+    vueVillage();
+    feuilleLieu(
+      W.PNJ[W.QUETES[v].de].lieu,
+      `Beau travail ! Voici pour toi : ${don(W.QUETES[v].don)}.${n.niveaux ? ` Et te voilà niveau ${etat.niv}.` : ''}`,
+    );
+  },
+  acheter: (v) => {
+    if (!W.acheter(etat, v)) return;
+    rouvrir('echoppe', `${W.nomDe(v)} : c’est à toi. Pas de remboursement.`);
+  },
+  forger: (v) => {
+    if (!W.forger(etat, v)) return;
+    rouvrir('forge', `${W.nomDe(v)}${plus(v)}. Écoute-moi ce son.`);
+  },
+  recommencer: () =>
+    feuille(
+      '<h2>Effacer ta partie ?</h2><p>Golems, pièces, quêtes et niveaux seront perdus.</p><button class="go" data-a="effacer" style="width:100%">Oui, recommencer</button>',
+    ),
+  effacer: () => {
+    etat = W.neuf();
+    repere = null;
+    vueVillage();
+  },
   slot: (v) => {
     etat.slot = +v;
     repere = null;
     vueAtelier();
   },
   exemple: (v) => {
+    if (manque(M.EXEMPLES[v].b).length) return;
     etat.builds[etat.slot] = copie(M.EXEMPLES[v].b);
     repere = null;
     ferme();
@@ -376,7 +581,7 @@ const ACT = {
         .filter((k) => !MEMBRES[k].cache)
         .map(
           (k) =>
-            `<button data-a="poser" data-v="${k}" data-w="${v}" class="${b.m[v] === k ? 'on' : ''}" ${dispo(k) ? '' : 'disabled'}><b>${MEMBRES[k].n}${dispo(k) ? '' : ' (à arracher)'}</b><small>${fiche(k)}</small>${
+            `<button data-a="poser" data-v="${k}" data-w="${v}" class="${b.m[v] === k ? 'on' : ''}" ${dispo(k) ? '' : 'disabled'}><b>${MEMBRES[k].n}${dispo(k) ? '' : ' (pas encore à toi)'}${plus(k)}</b><small>${fiche(k)}${ou(k)}</small>${
               dispo(k) && b.m[v] !== k
                 ? `<small>${ecart((n) => {
                     n.m[v] = k;
@@ -398,9 +603,13 @@ const ACT = {
       `<h2>Organe ${+v + 1}</h2>${Object.entries(ORGANES)
         .map(
           ([k, o]) =>
-            `<p style="margin-top:14px"><b>${o.n}</b>, ${o.masse} de poids<small>${o.txt}</small></p><div class="g2">${(o.global
-              ? [{ id: '', n: 'Tout le golem' }]
-              : at
+            `<p style="margin-top:14px"><b>${o.n}</b>, ${o.masse} de poids<small>${o.txt}${ou(k)}</small></p><div class="g2">${(!dispo(
+              k,
+            )
+              ? []
+              : o.global
+                ? [{ id: '', n: 'Tout le golem' }]
+                : at
             )
               .map(
                 (a) =>
@@ -430,8 +639,11 @@ const ACT = {
       b.si.splice(+v, 1);
     }),
   tout: () => {
-    etat.butin = Object.keys(MEMBRES).filter((k) => MEMBRES[k].butin);
-    vueAtelier();
+    etat.acquis = [MEMBRES, ORGANES, CHASSIS, COEURS].flatMap(Object.keys).filter((k) => k !== 'buste');
+    for (const id of ['accueil', 'greve', 'tour']) etat.quetes[id] = 'rendue';
+    etat.or += 2000;
+    etat.fer += 100;
+    vueVillage();
   },
   combat: lancer,
   atelier: () => {
@@ -518,6 +730,11 @@ addEventListener('pointerup', (ev) => {
   const p = doigt;
   doigt = null;
   if (!p || p.d > 8 || ev.target !== c) return;
+  if (ecran === 'village') {
+    const l = scene.toucherVillage(ev.clientX, ev.clientY);
+    if (l) scene.aller(l, () => ecran === 'village' && $('#sheet').hidden && feuilleLieu(l));
+    return;
+  }
   const q = scene.pointe(ev.clientX, ev.clientY);
   if (!q) return;
   if (!e) {
@@ -526,7 +743,8 @@ addEventListener('pointerup', (ev) => {
 });
 
 const depart = (d) => {
-  if (d && d.builds) etat = d;
+  const s = d?.v === 1 ? d : relire();
+  if (s?.v === 1) etat = s;
   try {
     scene = creerScene(c);
   } catch (err) {
@@ -535,7 +753,7 @@ const depart = (d) => {
       '<h1>3D indisponible</h1><p>Ton navigateur n’a pas pu démarrer WebGL. Essaie avec un autre navigateur, ou active l’accélération graphique.</p>';
     return;
   }
-  vueAtelier();
+  vueVillage();
   requestAnimationFrame(image);
 };
 window.claude?.hot?.snapshot(() => etat);
