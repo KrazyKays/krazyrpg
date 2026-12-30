@@ -6,3 +6,4 @@ package-lock.json
 .claude/
 docs/
 *.md
+js/lib/

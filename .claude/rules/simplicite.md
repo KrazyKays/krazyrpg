@@ -7,9 +7,9 @@ Lire la tâche et le code touché. Lister tout ce que le changement doit atteind
 
 ## Prendre la première option qui marche entièrement
 1. Faut-il que ça existe ? Ne pas ajouter de fonctionnalité, d'option ou de souplesse non demandée ; les nommer en une ligne dans le rapport. Demande floue → la plus petite version qui fait le cœur du travail.
-2. Déjà dans le projet (fonction de `js/core/` ou `js/combat/`, composant de `js/ui/common.js`, pattern) ? L'utiliser comme le code voisin.
+2. Déjà dans le projet (fonction de `js/core/` ou `js/combat/`, fonction de `js/main.js` ou `js/ui/`, pattern) ? L'utiliser comme le code voisin.
 3. Fonction native du navigateur ? L'utiliser.
-4. Outil de développement déjà installé ? L'utiliser. Le jeu lui-même n'a aucune dépendance, et ça reste ainsi.
+4. Outil de développement déjà installé ? L'utiliser. Le jeu lui-même ne dépend que de Three.js, et ça reste ainsi.
 5. Une ligne lisible d'un coup d'œil suffit ? Une ligne.
 6. Sinon : le minimum de code qui marche.
 

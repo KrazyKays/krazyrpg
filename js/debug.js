@@ -1,8 +1,8 @@
 // Mode `?debug=1` : FPS, erreurs JS et bouton « Copier le rapport », par-dessus le jeu.
 // Chargé avant le reste du jeu pour capter aussi les erreurs de démarrage.
-(function (K) {
-  if (new URLSearchParams(location.search).get('debug') !== '1') return;
+import { formaterRapport } from './core/rapport.js';
 
+if (new URLSearchParams(location.search).get('debug') === '1') {
   const MAX_ERREURS = 20; // les premières suffisent : la cause est souvent la toute première
   const version = document.getElementById('version').textContent;
   const erreurs = [];
@@ -44,7 +44,7 @@
   requestAnimationFrame(mesurer);
 
   bouton.addEventListener('click', () => {
-    const texte = K.formaterRapport({
+    const texte = formaterRapport({
       version,
       userAgent: navigator.userAgent,
       ecran: { largeur: innerWidth, hauteur: innerHeight, ratioPixels: devicePixelRatio },
@@ -66,4 +66,4 @@
   });
 
   afficher();
-})(window.K);
+}

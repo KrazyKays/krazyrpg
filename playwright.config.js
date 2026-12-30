@@ -8,10 +8,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  timeout: 60_000,
+  timeout: 90_000,
   use: {
     baseURL: 'http://localhost:4173/krazyrpg/',
-    launchOptions: { executablePath },
+    // Pas de carte graphique ici ni en CI : WebGL est calculé par le processeur.
+    launchOptions: { executablePath, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] },
   },
   projects: [
     { name: 'iphone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },

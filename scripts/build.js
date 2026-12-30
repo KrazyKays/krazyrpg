@@ -1,6 +1,6 @@
-// Copie le jeu dans dist/ et y inscrit le hash court du commit. Aucune transformation du code.
+// Copie le jeu dans dist/ et y inscrit le hash court du commit, y compris dans les adresses des fichiers.
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const version = execSync('git rev-parse --short=7 HEAD').toString().trim();
 
@@ -16,4 +16,10 @@ const html = source
   // Sinon un téléphone peut garder jusqu'à 10 min l'ancien JS en cache sous le nouveau numéro de version.
   .replace(/(src|href)="((?:js|css)\/[^"]+)"/g, `$1="$2?v=${version}"`);
 writeFileSync('dist/index.html', html);
+
+// Même raison pour les modules importés : sans cela, un nouveau main.js pourrait charger un ancien moteur.js.
+for (const f of readdirSync('dist/js', { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('lib'))) {
+  const js = readFileSync(`dist/js/${f}`, 'utf8');
+  writeFileSync(`dist/js/${f}`, js.replace(/(from '\.[^']+\.js)'/g, `$1?v=${version}'`));
+}
 console.log(`dist/ prêt, version ${version}`);

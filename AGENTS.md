@@ -10,9 +10,10 @@ Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce 
 - **Mobile d'abord** : le seul testeur est le propriétaire du dépôt, surtout sur téléphone. L'ordinateur doit marcher aussi, mais l'arbitrage se fait en faveur du mobile.
 
 ## 2. Stack (à ne changer qu'avec l'accord du propriétaire)
-- **HTML, CSS et JavaScript sans framework, sans moteur et sans dépendance.** Scripts classiques partageant l'espace de noms global `K` : règles dans `.claude/rules/scripts-classiques.md`. Le jeu marche aussi en ouvrant `index.html` directement.
-- Rendu : DOM et CSS (pas de canvas), icônes en emoji, aucun fichier image ni son.
-- Build : `scripts/build.js` copie le jeu dans `dist/`, y inscrit le hash du commit et ajoute `?v=<hash>` aux fichiers JS et CSS. Aucune transformation du code.
+- **HTML, CSS et JavaScript sans framework**, en modules ES natifs, sans bundler : règles dans `.claude/rules/modules.md`. Le jeu doit être servi (`npm run dev`), il ne s'ouvre pas par double-clic.
+- **Three.js 0.187.0**, seule dépendance du jeu (accord du propriétaire, 2026-12-30), copiée dans `js/lib/` et réduite aux classes utilisées. Pas de CDN.
+- Rendu : WebGL pour la scène, DOM et CSS pour l'interface. Formes 3D générées par le code, aucun fichier image, modèle ni son.
+- Build : `scripts/build.js` copie le jeu dans `dist/`, y inscrit le hash du commit et ajoute `?v=<hash>` aux fichiers JS et CSS, imports compris.
 - Tests : **`node --test`** (logique), **Playwright** (le jeu se charge et se joue sans erreur console).
 - Node **LTS** pour la CI (`.nvmrc`), `engines.node: ">=22.12"` (Node des sessions cloud), gestionnaire **npm**, `package-lock.json` commité.
 - Dépendances de développement seulement (majeures au 2026-12-25, `npm view <paquet> version` pour la dernière) : `@playwright/test` ^1.66, `eslint` et `@eslint/js` ^10, `globals` ^17, `prettier` ^3. Node de la CI : 26.
@@ -21,17 +22,18 @@ Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce 
 
 ## 3. Structure
 ```
-index.html         # page unique ; l'ordre des <script> est l'ordre des dépendances
+index.html         # page unique
 css/style.css
 js/
-  core/            # util, rapport (?debug=1), character (stats, synergies), state (sauvegarde, butin, forge)
-  data/            # stats, classes et sorts, objets et panoplies, monstres et donjons
-  combat/          # grid, engine (tours, sorts, formules), ai : sans affichage
-  ui/              # common, screens (écrans hors combat), combat-view
+  data/            # golems (châssis, cœurs, membres, organes, adversaires), quetes (régions, habitants, quêtes, prix)
+  core/            # monde (quêtes, butin, forge, niveaux), sauvegarde, rapport (?debug=1)
+  combat/moteur.js # calcul d'un build et simulation du combat, sans affichage ni hasard
+  ui/              # vue (scène 3D), village, formes
+  lib/             # Three.js réduit et sa licence
   debug.js         # mode ?debug=1
-  main.js          # démarrage, délégation des clics
+  main.js          # interface (village, atelier, combat, bilan), clics, boucle
 scripts/           # build.js, serveur.js (sert le jeu sous /krazyrpg/)
-tests/             # *.test.js (node --test), charger.js, e2e/ (Playwright)
+tests/             # *.test.js (node --test), e2e/ (Playwright)
 docs/              # GDD.md, DECISIONS.md, conseils/
 .github/workflows/deploy.yml
 .claude/           # settings.json (permissions, hooks), rules/, skills/, agents/
@@ -59,19 +61,17 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 
 ## 6. Règles de dev pour les agents
 - **Toujours jouable** : chaque commit laisse le jeu lançable. Petits incréments verticaux (une feature complète > trois à moitié).
-- Logique dans `js/core/` et `js/combat/` (sans DOM, testée selon le skill `tdd`), affichage dans `js/ui/`.
-- Contenu et valeurs (sorts, objets, monstres, butin) dans `js/data/`. Les formules sont dans `character.js`, `state.js` et `engine.js`.
-- Perf : fluide sur mobile milieu de gamme, pas de rendu complet à chaque image.
+- Logique dans `js/core/` et `js/combat/` (sans DOM, testée selon le skill `tdd`), affichage dans `js/main.js` et `js/ui/`.
+- Contenu et valeurs (pièces, adversaires, quêtes, prix) dans `js/data/`. Les formules sont dans `js/combat/moteur.js` et `js/core/monde.js`.
+- Perf : fluide sur mobile milieu de gamme. La scène 3D se redessine à chaque image, l'interface seulement quand elle change.
 - Entrées : tout doit marcher au doigt et à la souris, clavier en bonus. Pour toute interface nouvelle ou modifiée : zones tactiles ≥ 44 px, aucune info au survol seul.
 - **Pas de service worker** tant qu'il n'est pas demandé (risque de version périmée en cache pendant les tests).
-- Sauvegarde : `localStorage`, clé `krazyrpg.v2`, objet avec `v: 2`. `K.load` remplace une sauvegarde d'une autre version par une partie neuve : tout changement de format exige donc une **migration** testée, jamais un simple changement de numéro ou de clé.
+- Sauvegarde : `localStorage`, clé `krazyrpg.golems`, objet avec `v: 1` (`js/core/sauvegarde.js`). Une sauvegarde d'une autre version est remplacée par une partie neuve : tout changement de format exige donc une **migration** testée, jamais un simple changement de numéro ou de clé. La clé `krazyrpg.v2` est celle de l'ancien jeu : ne pas la lire ni l'effacer.
 - `krazykays.github.io` est une **origine partagée** par tous les jeux du propriétaire : toute clé `localStorage` commence par `krazyrpg`, et jamais de `localStorage.clear()`.
 - Accessibilité minimale : pas d'info portée par la seule couleur, textes lisibles.
 - Simplicité (plus petit changement complet, pas de code mort ni de TODO sans issue, commentaires pour le *pourquoi*) : `.claude/rules/simplicite.md`, toujours chargé.
 
 Écarts connus du jeu actuel, à ne pas corriger sans demande :
-- les infobulles (`data-tip`) s'ouvrent au survol, donc mal au doigt ;
-- certains boutons font moins de 44 px ;
 - pas de gestion de l'encoche (`viewport-fit=cover`), pas de `manifest.webmanifest`, pas de son.
 
 ## 7. Tests par le propriétaire (sur téléphone)
@@ -101,7 +101,7 @@ Il n'a pas de console sur téléphone : le jeu doit lui donner les infos lui-mê
 | `/livrer` | Mettre en ligne (vérifs → merge → Pages → rapport) | auto à la fin de chaque développement, ou demande |
 | `/passation` | Repartir dans une nouvelle session | demande seulement |
 | `rules/simplicite.md` | Tout code | toujours |
-| `rules/scripts-classiques.md` | Code du jeu (`js/`, `index.html`) | auto |
+| `rules/modules.md` | Code du jeu (`js/`, `index.html`) | auto |
 - Personas de `/conseil` dans `.claude/agents/` : `game-designer`, `ux-mobile`, `tech-lead`, `directeur-artistique`, `joueur-critique` (consultatifs, lecture seule). Un persona demandé qui n'existe pas est créé sur le même modèle. Comptes rendus : `docs/conseils/`.
 - Skills intégrés à Claude Code utiles ici : `code-review` (utilisé par `/livrer`), `simplify`, `security-review`.
 - Skill tiers : copie adaptée et figée dans le dépôt, lue en entier avant intégration, licence compatible, provenance dans `.claude/CREDITS.md`. Pas de plugin avec hooks ou scripts non lus.

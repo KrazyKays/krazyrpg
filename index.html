@@ -3,39 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KRAZY RPG</title>
+    <title>KRAZY RPG : les Golems de Terrecuite</title>
     <meta
       name="description"
-      content="RPG tactique au tour par tour : montez vos builds avec des panoplies et des synergies, puis mettez-les à l'épreuve sur la grille."
+      content="RPG en 3D dans le navigateur : assemble un golem pièce par pièce, envoie-le au combat et arrache les pièces de tes adversaires."
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2314706d' d='M6 10h20v14H6z'/><path fill='%23f3e6cf' d='M4 6h24v6H4z'/><path fill='%236fd3ff' d='M13 15h6v6h-6z'/></svg>"
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="scene">
+      <canvas id="c" aria-label="Vue 3D du golem"></canvas>
+      <div id="hud"></div>
+      <div id="flots"></div>
+      <div id="noms"></div>
+      <div id="annonce" aria-live="polite"></div>
+    </div>
+    <main id="vue">
+      <h1>Les Golems de Terrecuite</h1>
+      <p>Chargement…</p>
+    </main>
     <footer id="version">version dev</footer>
-    <div id="modal" hidden></div>
-    <div id="tip" hidden></div>
-    <div id="toasts" aria-live="polite"></div>
-
-    <script src="js/core/util.js"></script>
-    <script src="js/core/rapport.js"></script>
-    <script src="js/debug.js"></script>
-    <script src="js/data/stats.js"></script>
-    <script src="js/data/classes.js"></script>
-    <script src="js/data/items.js"></script>
-    <script src="js/data/monsters.js"></script>
-    <script src="js/core/character.js"></script>
-    <script src="js/core/state.js"></script>
-    <script src="js/combat/grid.js"></script>
-    <script src="js/combat/engine.js"></script>
-    <script src="js/combat/ai.js"></script>
-    <script src="js/ui/common.js"></script>
-    <script src="js/ui/screens.js"></script>
-    <script src="js/ui/combat-view.js"></script>
-    <script src="js/main.js"></script>
+    <div id="sheet" hidden></div>
+    <div id="bulle" role="tooltip" hidden></div>
+    <script type="module" src="js/debug.js"></script>
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>
