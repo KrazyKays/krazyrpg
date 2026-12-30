@@ -20,6 +20,7 @@ test('le village se charge et affiche sa version', async ({ page }, testInfo) =>
 });
 
 test('la première quête se joue du début à la fin, et la partie survit au rechargement', async ({ page }, testInfo) => {
+  test.setTimeout(180_000); // un combat entier en 3D sans carte graphique : jusqu'à 90 s en CI
   await page.goto('./');
   await page.locator('.list [data-v=place]').click();
   await page.locator('[data-a=accepter]').click();
@@ -32,7 +33,7 @@ test('la première quête se joue du début à la fin, et la partie survit au re
   await expect(page.locator('#lui .on')).toContainText('Épines');
   await expect(page.locator('#bulle')).toContainText('Renvoie 40 %');
   await capture(page, testInfo, 'combat');
-  await expect(page.locator('#sheet h1')).toContainText('Victoire', { timeout: 60_000 });
+  await expect(page.locator('#sheet h1')).toContainText('Victoire', { timeout: 120_000 });
   await capture(page, testInfo, 'bilan');
   await page.locator('#sheet [data-a=village]').click();
   await page.locator('.pret').click();
