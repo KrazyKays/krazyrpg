@@ -96,7 +96,7 @@ export function creerCiel(rendu, sc, soleil) {
         depthWrite: false,
         uniforms: { tCiel: { value: image.texture } },
         vertexShader:
-          'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); }',
+          'varying vec3 vD; void main() { vD = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww; }',
         fragmentShader: FOND,
       }),
     ),
@@ -104,10 +104,13 @@ export function creerCiel(rendu, sc, soleil) {
   let env = null,
     region = null;
   image.texture.mapping = PANORAMA;
+  // Reflet de 64 px par face au lieu de 256 : seize fois moins de calcul à chaque région, sans perte visible car aucune
+  // matière n'est un vrai miroir. Three.js n'a pas de réglage public : à revérifier à chaque montée de version.
+  pmrem._setSize = () => (pmrem._cubeSize = 64);
   plein.frustumCulled = false;
   scene.add(plein);
-  // Dessiné en premier et centré sur la caméra : toujours derrière tout le reste
-  fond.renderOrder = -1;
+  // Centré sur la caméra, au plus loin (xyww), et dessiné en dernier : seuls les pixels encore vides sont calculés
+  fond.renderOrder = 1;
   fond.frustumCulled = false;
   sc.add(fond);
 

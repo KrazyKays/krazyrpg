@@ -188,6 +188,15 @@ function dessiner(s) {
     )
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = gBrut;')
     .replace(
+      '#include <lights_fragment_maps>',
+      `#if MATIERE == 7 || MATIERE == 9 || MATIERE == 10 || MATIERE == 12 // mates : la lumière ambiante suffit, sans lire le reflet
+  iblIrradiance += getIBLIrradiance(geometryNormal);
+  radiance += iblIrradiance / PI;
+#else
+#include <lights_fragment_maps>
+#endif`,
+    )
+    .replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
 { // Pente mesurée en décalant le point d'un pixel, et bornée : le bord d'une tuile est une marche.
