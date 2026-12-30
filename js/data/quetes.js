@@ -1,15 +1,43 @@
 // Contenu du RPG : régions, habitants, quêtes et prix.
-// or et xp : gains au rang 1 ; apres : quête à rendre pour ouvrir la région
+// or et xp : gains au rang 1 ; matiere : motif du sol (js/ui/matieres.js) ; apres : quête à rendre pour ouvrir la région
 export const REGIONS = {
-  fouisseur: { n: 'Les prés blancs', or: 20, xp: 30, sol: 0xcfe0a4, piste: 0xf0e3c8, ciel: 0xa9dbe0 },
-  fele: { n: 'La carrière', or: 35, xp: 50, apres: 'accueil', sol: 0xd9b48a, piste: 0xe9cfa8, ciel: 0xf3d9b0 },
-  crabe: { n: 'La grève rouge', or: 45, xp: 60, apres: 'accueil', sol: 0x7cc4c9, piste: 0xf2d5a7, ciel: 0xbfe6ea },
-  veilleur: { n: 'La vieille tour', or: 50, xp: 70, apres: 'greve', sol: 0x9fb0a0, piste: 0xd5d2c4, ciel: 0xc9c3e0 },
+  fouisseur: { n: 'Les prés blancs', or: 20, xp: 30, matiere: 'herbe', sol: 0xcfe0a4, piste: 0xf0e3c8, ciel: 0xa9dbe0 },
+  fele: {
+    n: 'La carrière',
+    or: 35,
+    xp: 50,
+    apres: 'accueil',
+    matiere: 'sable',
+    sol: 0xd9b48a,
+    piste: 0xe9cfa8,
+    ciel: 0xf3d9b0,
+  },
+  crabe: {
+    n: 'La grève rouge',
+    or: 45,
+    xp: 60,
+    apres: 'accueil',
+    matiere: 'eau',
+    sol: 0x7cc4c9,
+    piste: 0xf2d5a7,
+    ciel: 0xbfe6ea,
+  },
+  veilleur: {
+    n: 'La vieille tour',
+    or: 50,
+    xp: 70,
+    apres: 'greve',
+    matiere: 'herbe',
+    sol: 0x9fb0a0,
+    piste: 0xd5d2c4,
+    ciel: 0xc9c3e0,
+  },
   colosse: {
     n: 'Le champ des cloches',
     or: 150,
     xp: 150,
     apres: 'tour',
+    matiere: 'sable',
     sol: 0xc9a67a,
     piste: 0xe8d9b8,
     ciel: 0xf0b98f,

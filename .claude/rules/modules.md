@@ -14,6 +14,9 @@ paths:
 - Pendant un combat, mettre à jour les boutons en place : les recréer à chaque image fait perdre les appuis.
 - L'interface est écrite avec `innerHTML` : n'y mettre aucun texte saisi par le joueur sans l'échapper (il n'y en a pas aujourd'hui).
 
+## Matières
+`js/ui/matieres.js` dessine le motif de chaque matière dans le shader, sans image. Tout nouvel objet déclare la sienne : `m(geo, bois(0x7a5330), …)`. Une couleur seule vaut de l'argile ; `mat(0x…)` reste lisse (yeux, lueurs, vitres, peau). Le sol d'une région se choisit avec `matiere` dans `REGIONS`.
+
 ## Three.js
 `js/lib/three.module.min.js` est la version 0.187.0 réduite aux classes utilisées. Pour utiliser une classe de plus, le régénérer hors du dépôt, avec la liste complète des classes `T.…` de `js/ui/` :
 ```bash
