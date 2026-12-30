@@ -3,14 +3,14 @@ import * as T from '../lib/three.module.min.js';
 import { RAYON, calcul } from '../combat/moteur.js';
 import { ENNEMIS, MEMBRES } from '../data/golems.js';
 import { mat, boite, cyl, boule, m, groupe } from './formes.js';
-import { appliquer, argile, bois, bronze, couper, metal, roche, sable, herbe } from './matieres.js';
+import { appliquer, email, argile, bois, bronze, couper, metal, roche, sable, herbe } from './matieres.js';
 import { REGIONS } from '../data/quetes.js';
 import { creerVillage, LIEUX } from './village.js';
 
 const PAL = {
-  moi: { corps: argile(0x1f8f8b), clair: argile(0xf3e6cf), sombre: argile(0x16494d) },
+  moi: { corps: email(0x1f8f8b), clair: argile(0xf3e6cf), sombre: email(0x16494d) },
   mannequin: { corps: bois(0xb98a55), clair: bois(0xe8cfa2), sombre: bois(0x6d4a2a) },
-  crabe: { corps: argile(0xd9482b), clair: argile(0xffc9a1), sombre: argile(0x7c2415) },
+  crabe: { corps: email(0xd9482b), clair: argile(0xffc9a1), sombre: email(0x7c2415) },
   veilleur: { corps: roche(0x6a56a8), clair: roche(0xe6d9ff), sombre: roche(0x332a57) },
   fouisseur: { corps: bois(0x9a6b3f), clair: bois(0xf0d9a8), sombre: bois(0x4d3420) },
   fele: { corps: roche(0x3f4a52), clair: roche(0xf08a3c), sombre: roche(0x23292e) },

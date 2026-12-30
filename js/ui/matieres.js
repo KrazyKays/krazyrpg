@@ -1,11 +1,10 @@
 // Matières calculées dans le shader : chaque objet reçoit le motif de ce dont il est fait, sans fichier image.
 // Le motif est ancré à la pièce (position locale), il ne glisse donc pas quand elle bouge.
 const NUM = Object.fromEntries(
-  'argile bois metal bronze roche pierre crepi tuile sable herbe feuille tissu eau'
+  'argile bois metal bronze roche pierre crepi tuile sable herbe feuille tissu eau email'
     .split(' ')
     .map((n, i) => [n, i + 1]),
 );
-const RUGOSITE = { metal: 0.42, bronze: 0.45, eau: 0.35, sable: 0.95, herbe: 0.95, crepi: 0.9 };
 
 const OUTILS = `
 varying vec3 vB;
@@ -35,12 +34,56 @@ vec3 long3(vec3 p) {
 }
 vec2 plan(vec3 p) { vec3 A = abs(gN); return A.y > max(A.x, A.z) ? p.xz : A.x > A.z ? p.zy : p.xy; }`;
 
+// Carte de rugosité : 0 miroir, 1 mat. Le reflet du ciel est calculé, sans image d'environnement.
+const RUGUEUX = `
+float gBrut; // métal à nu, qui reflète dans sa propre couleur
+float rugosite(vec3 p) {
+  vec3 q = long3(p);
+  vec2 face = plan(p);
+  gBrut = 0.0;
+  #if MATIERE == 1 // terre cuite nue : mate, un peu lissée par les mains
+    return 0.92 - smoothstep(0.5, 0.75, br(p * 3.0)) * 0.22;
+  #elif MATIERE == 14 // émail : brillant, écaillé par endroits
+    return mix(0.2, 0.9, max(smoothstep(0.62, 0.68, br(p * 3.2 + 4.0)), smoothstep(0.7, 0.8, br(p * 20.0)) * loin(20.0)));
+  #elif MATIERE == 2 // bois ciré, veines mates
+    float v = br(vec3(q.xy * 4.0, q.z * 0.8));
+    return 0.5 + sin((q.x + q.y * 0.7 + v * 0.5) * 38.0) * -0.16 * loin(9.0) + v * 0.2;
+  #elif MATIERE == 3 // métal : poli par l'usage, terne ailleurs
+    float u = smoothstep(0.35, 0.65, br(p * 3.5));
+    gBrut = 1.0 - u * 0.5;
+    return mix(0.2, 0.55, u) + (br(vec3(q.xy * 50.0, q.z * 1.5)) - 0.5) * 0.25 * loin(40.0);
+  #elif MATIERE == 4 // bronze poli, vert-de-gris mat
+    float vert = smoothstep(0.5, 0.68, br(p * 3.5 + 5.0));
+    gBrut = 1.0 - vert;
+    return mix(0.24, 0.95, vert);
+  #elif MATIERE == 5 // roche : éclats lisses
+    return 0.9 - smoothstep(0.55, 0.7, br(p * 2.4 + 3.0)) * 0.4;
+  #elif MATIERE == 6 // pavés polis au centre, joints mats
+    vec2 T = vec2(0.62, 0.36), b = face / T;
+    b.x += 0.5 * mod(floor(b.y), 2.0);
+    vec2 f = fract(b), e = min(f, 1.0 - f) * T;
+    return mix(0.95, 0.5 + ha(vec3(floor(b), 4.0)) * 0.3, smoothstep(0.02, 0.09, min(e.x, e.y)));
+  #elif MATIERE == 8 // tuiles : certaines vernies
+    vec2 b = vec2(dot(p, normalize(vec3(gN.z, 0.0, -gN.x) + 1e-5)) / 0.34, p.y / 0.24);
+    b.x += 0.5 * mod(floor(b.y), 2.0);
+    return mix(0.28, 0.85, ha(vec3(floor(b), 6.0)));
+  #elif MATIERE == 10 // herbe
+    return 0.85;
+  #elif MATIERE == 11 // feuilles cireuses
+    return 0.5 + br(p * 9.0) * 0.3;
+  #elif MATIERE == 13 // eau
+    return 0.1;
+  #else // crépi, sable, tissu
+    return 0.95;
+  #endif
+}`;
+
 // Carte de relief : hauteur de la surface, en unités de la pièce.
 const HAUTEUR = `
 float haut(vec3 p) {
   vec3 q = long3(p);
   vec2 face = plan(p);
-  #if MATIERE == 1 // tour de potier, bosses, pores
+  #if MATIERE == 1 || MATIERE == 14 // tour de potier, bosses, pores
     return br(p * 5.0) * 0.05 + sin(p.y * 42.0 + (br(p * 2.0 + 2.0) - 0.5) * 6.0) * 0.0018 * loin(9.0) - smoothstep(0.7, 0.8, br(p * 20.0)) * 0.014 * loin(20.0);
   #elif MATIERE == 2 // veines en creux
     float v = br(vec3(q.xy * 4.0, q.z * 0.8));
@@ -86,7 +129,7 @@ const MOTIFS = `
   vec3 p = vB, q = long3(p);
   vec2 face = plan(p);
   float k = 1.0;
-  #if MATIERE == 1 // argile : lignes de tour et pores
+  #if MATIERE == 1 || MATIERE == 14 // argile : lignes de tour et pores
     float g = gr(2.0), pores = smoothstep(0.7, 0.8, br(p * 20.0)) * loin(20.0);
     k += g * 0.2 + gr(6.0) * 0.14 + sin(p.y * 42.0 + g * 6.0) * 0.035 * loin(9.0) - pores * 0.2;
   #elif MATIERE == 2 // bois : veines dans la longueur
@@ -96,12 +139,10 @@ const MOTIFS = `
   #elif MATIERE == 3 // métal : brossé dans la longueur, usé par endroits
     float u = br(p * 3.5);
     k += (u - 0.5) * 0.22 + (br(vec3(q.xy * 50.0, q.z * 1.5)) - 0.5) * 0.3 * loin(40.0);
-    rugueux = u * 0.4 - 0.15;
   #elif MATIERE == 4 // bronze : martelé, vert-de-gris
     float vert = smoothstep(0.52, 0.75, br(p * 3.5 + 5.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.42, 0.33), vert * 0.5);
     k += gr(8.0) * 0.3;
-    rugueux = vert * 0.4;
   #elif MATIERE == 5 // roche : grandes taches et fissures
     float fis = 1.0 - smoothstep(0.0, 0.03, abs(br(p * 1.6 + 9.0) - 0.5));
     k += gr(0.6) * 0.25 + gr(2.4) * 0.25 + gr(11.0) * 0.2 - fis * 0.3 * loin(16.0);
@@ -139,11 +180,11 @@ function dessiner(s) {
     .replace('#include <common>', '#include <common>\nvarying vec3 vB;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', `#include <common>${OUTILS}${HAUTEUR}`)
-    .replace('#include <color_fragment>', `#include <color_fragment>\nfloat rugueux = 0.0;${MOTIFS}`)
+    .replace('#include <common>', `#include <common>${OUTILS}${HAUTEUR}${RUGUEUX}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>${MOTIFS}`)
     .replace(
       '#include <roughnessmap_fragment>',
-      '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + rugueux, 0.2, 1.0);',
+      '#include <roughnessmap_fragment>\nroughnessFactor = clamp(rugosite(vB), 0.08, 1.0);',
     )
     .replace(
       '#include <normal_fragment_maps>',
@@ -156,13 +197,31 @@ function dessiner(s) {
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx);
   float d = dot(dx, r1);
   normal = normalize(abs(d) * normal - sign(d) * (hx * r1 + hy * r2)); }`,
+    )
+    .replace(
+      '#include <opaque_fragment>',
+      `{
+  vec3 vue = normalize(vViewPosition), R = inverseTransformDirection(reflect(-vue, normal), viewMatrix);
+  float flou = mix(0.06, 0.9, roughnessFactor), lisse = 1.0 - roughnessFactor;
+  vec3 ciel = mix(vec3(0.5, 0.42, 0.3), mix(vec3(0.98, 0.97, 0.9), vec3(0.42, 0.72, 0.9), smoothstep(0.05, 0.75, R.y)), smoothstep(-flou, flou, R.y));
+  float f = 0.09 + 0.91 * pow(1.0 - saturate(dot(vue, normal)), 4.0);
+  outgoingLight += ciel * f * lisse;
+  // Deux éclats larges, soleil et ciel de face, d'autant plus nets que la surface est lisse
+  float net = mix(6.0, 160.0, lisse * lisse);
+  float eclat = pow(saturate(dot(R, normalize(vec3(7.0, 13.0, 6.0)))), net) + 0.6 * pow(saturate(dot(R, normalize(vec3(-3.0, 7.0, 8.0)))), net * 0.5);
+  outgoingLight += vec3(1.0, 0.97, 0.88) * eclat * lisse * lisse * (1.0 + gBrut);
+  #if MATIERE == 13
+    outgoingLight = mix(outgoingLight, ciel, 0.2);
+  #endif
+  outgoingLight = mix(outgoingLight, ciel * diffuseColor.rgb * 1.7 + totalSpecular * 2.0 + totalEmissiveRadiance, gBrut * lisse * 0.75);
+}
+#include <opaque_fragment>`,
     );
 }
 
 let actif = true;
 // axe : 0, 1 ou 2, la longueur de la pièce (sens des veines). Three.js garde un programme par valeur des `defines`.
 export function appliquer(o, matiere, axe = 1) {
-  o.roughness = RUGOSITE[matiere] ?? 0.75;
   if (!actif) return;
   o.defines.MATIERE = NUM[matiere];
   o.defines.AXE = axe;
@@ -183,6 +242,7 @@ export function couper(scene) {
 // bois(0x7a5330) : une couleur et sa matière, à donner à m()
 const de = (matiere) => (c) => ({ c, matiere });
 export const argile = de('argile'),
+  email = de('email'),
   bois = de('bois'),
   metal = de('metal'),
   bronze = de('bronze'),
