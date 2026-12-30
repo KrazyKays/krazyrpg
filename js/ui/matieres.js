@@ -82,7 +82,7 @@ const MOTIFS = `
   #elif MATIERE == 12 // tissu : plis tombants et trame
     k += (br(vec3(p.x * 8.0, p.y * 0.8, p.z * 8.0)) - 0.5) * 0.3 + sin(face.x * 130.0) * sin(face.y * 130.0) * 0.08 * loin(30.0);
   #elif MATIERE == 13 // eau : crêtes claires
-    k += smoothstep(0.05, 0.0, abs(br(vec3(p.x * 0.5, p.y * 1.7, 3.0)) - 0.5)) * 0.22 + gr(0.3) * 0.15;
+    k += (1.0 - smoothstep(0.0, 0.05, abs(br(vec3(p.x * 0.5, p.y * 1.7, 3.0)) - 0.5))) * 0.22 + gr(0.3) * 0.15;
   #endif
   diffuseColor.rgb *= k;
 }`;
