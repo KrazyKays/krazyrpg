@@ -1,8 +1,9 @@
 // Scène 3D : golems faits de formes simples, animés à partir des événements du moteur.
-import * as T from './lib/three.module.min.js';
-import { MEMBRES, RAYON, calcul, ENNEMIS } from './moteur.js';
+import * as T from '../lib/three.module.min.js';
+import { RAYON, calcul } from '../combat/moteur.js';
+import { ENNEMIS, MEMBRES } from '../data/golems.js';
 import { mat, boite, cyl, boule, m, groupe } from './formes.js';
-import { REGIONS } from './monde.js';
+import { REGIONS } from '../data/quetes.js';
 import { creerVillage, LIEUX } from './village.js';
 
 const PAL = {

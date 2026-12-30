@@ -1,6 +1,6 @@
 # Crédits des skills et règles tierces
 
-Tout ce dossier `.claude/` vient de [KrazyKays/krazyspell](https://github.com/KrazyKays/krazyspell) (même propriétaire), commit `35d09a59ba03bc5ab8e2aa0666c9c23815d9f34a`, adapté à ce projet le 2026-12-25. Seule `rules/scripts-classiques.md` a été écrite ici.
+Tout ce dossier `.claude/` vient de [KrazyKays/krazyspell](https://github.com/KrazyKays/krazyspell) (même propriétaire), commit `35d09a59ba03bc5ab8e2aa0666c9c23815d9f34a`, adapté à ce projet le 2026-12-25. Seule `rules/modules.md` a été écrite ici.
 
 Contenus tiers adaptés (traduits en français, recalés sur ce projet) à partir de projets sous licence MIT. Copie figée, non liée en direct aux dépôts d'origine : pour une mise à jour, relire la nouvelle version en entier avant de l'adapter (voir AGENTS.md §9).
 

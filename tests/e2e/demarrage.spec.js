@@ -11,45 +11,57 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(erreurs).toEqual([]));
 
-async function recruter(page) {
+test('le village se charge et affiche sa version', async ({ page }, testInfo) => {
   await page.goto('./');
-  await page.locator('[data-act=recruitOpen]').first().click();
-  await page.locator('[data-act=recruitConfirm]').click();
-  await expect(page.locator('.ccard.inteam')).toHaveCount(1);
-}
-
-test('le jeu se charge et affiche sa version', async ({ page }, testInfo) => {
-  await page.goto('./');
-  await expect(page.locator('h1')).toHaveText('Bienvenue dans KRAZY RPG');
+  await expect(page.locator('h1')).toHaveText('Terrecuite');
   await expect(page.locator('#version')).toHaveText(/^version [0-9a-f]{7}$/);
   await expect(page.locator('#debug')).toHaveCount(0);
-  await capture(page, testInfo, 'accueil');
+  await capture(page, testInfo, 'village');
 });
 
-test('recruter, parcourir les écrans, puis retrouver sa partie après rechargement', async ({ page }, testInfo) => {
-  await recruter(page);
-  await capture(page, testInfo, 'equipe');
-  for (const ecran of ['build', 'donjons', 'forge', 'codex']) {
-    await page.locator(`nav [data-s=${ecran}]`).click();
-    await expect(page.locator(`main.screen-${ecran}`)).toBeVisible();
-    await capture(page, testInfo, ecran);
-  }
-  await page.reload();
-  await expect(page.locator('.ccard.inteam')).toHaveCount(1);
-});
-
-test('un combat se lance et se joue en automatique jusqu’au bout', async ({ page }, testInfo) => {
-  await recruter(page);
-  await page.locator('nav [data-s=donjons]').click();
-  await page.locator('[data-act=fight]').first().click();
-  await expect(page.locator('#board .cell')).toHaveCount(108);
+test('la première quête se joue du début à la fin, et la partie survit au rechargement', async ({ page }, testInfo) => {
+  await page.goto('./');
+  await page.locator('.list [data-v=place]').click();
+  await page.locator('[data-a=accepter]').click();
+  await page.locator('#sheet [data-a=ferme]').click();
+  await page.locator('.barre [data-a=carte]').click();
+  await page.locator('[data-a=combat][data-v=fouisseur]').click();
   await expect(page.locator('#version')).toBeHidden();
-  await page.locator('#cbFast').click();
-  await page.locator('#cbAuto').click();
-  await page.locator('#cbEnd').click(); // « Prêt ! »
-  await expect(page.locator('#cbRound')).toContainText('tour');
+  await page.locator('#o-vitesse').click();
+  await page.locator('#lui [data-v=o]').click();
+  await expect(page.locator('#lui .on')).toContainText('Épines');
   await capture(page, testInfo, 'combat');
-  await expect(page.locator('#modal [data-act=leaveFight]').first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('#sheet h1')).toContainText('Victoire', { timeout: 60_000 });
+  await capture(page, testInfo, 'bilan');
+  await page.locator('#sheet [data-a=village]').click();
+  await page.locator('.pret').click();
+  await page.locator('[data-a=rendre]').click();
+  await expect(page.locator('.dit')).toContainText('Beau travail');
+  await page.reload();
+  await expect(page.locator('main')).toContainText('1 sur 12 terminées');
+  await expect(page.locator('.bourse')).toContainText('90 or');
+});
+
+test('l’atelier, la forge et l’échoppe tiennent dans l’écran', async ({ page }, testInfo) => {
+  await page.goto('./');
+  const tient = async (nom) => {
+    await capture(page, testInfo, nom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const petits = await page
+      .locator('button:visible, select:visible')
+      .evaluateAll((l) => l.filter((b) => Math.min(b.offsetWidth, b.offsetHeight) < 44).map((b) => b.textContent));
+    expect(petits).toEqual([]);
+  };
+  for (const lieu of ['forge', 'echoppe']) {
+    await page.locator(`.list [data-v=${lieu}]`).click();
+    await tient(lieu);
+    await page.locator('#sheet [data-a=ferme]').click();
+  }
+  await page.locator('.barre [data-v=atelier]').click();
+  await page.locator('[data-a=attache][data-v=d]').click();
+  await page.locator('[data-a=poser][data-v=marteau]').click();
+  await expect(page.locator('[data-a=attache][data-v=d]')).toContainText('Marteau');
+  await tient('atelier');
 });
 
 test('?debug=1 affiche les erreurs et copie le rapport', async ({ page, context }, testInfo) => {

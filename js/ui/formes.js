@@ -1,5 +1,5 @@
 // Briques communes aux golems et au village.
-import * as T from './lib/three.module.min.js';
+import * as T from '../lib/three.module.min.js';
 
 export const mat = (c, x) => new T.MeshStandardMaterial({ color: c, roughness: 0.7, flatShading: true, ...x });
 export const boite = (x, y, z) => new T.BoxGeometry(x, y, z);

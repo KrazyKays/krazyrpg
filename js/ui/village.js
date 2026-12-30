@@ -1,5 +1,5 @@
 // Le village de Terrecuite : cinq lieux autour d'une place, et leurs habitants.
-import * as T from './lib/three.module.min.js';
+import * as T from '../lib/three.module.min.js';
 import { boite, boule, cyl, groupe, m, mat } from './formes.js';
 
 const MUR = 0xf3e3c6,
