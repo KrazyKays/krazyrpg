@@ -3,26 +3,29 @@ import * as T from '../lib/three.module.min.js';
 import { RAYON, calcul } from '../combat/moteur.js';
 import { ENNEMIS, MEMBRES } from '../data/golems.js';
 import { mat, boite, cyl, boule, m, groupe } from './formes.js';
+import { appliquer, argile, bois, bronze, couper, metal, roche, sable, herbe } from './matieres.js';
 import { REGIONS } from '../data/quetes.js';
 import { creerVillage, LIEUX } from './village.js';
 
 const PAL = {
-  moi: { corps: 0x1f8f8b, clair: 0xf3e6cf, sombre: 0x16494d },
-  mannequin: { corps: 0xb98a55, clair: 0xe8cfa2, sombre: 0x6d4a2a },
-  crabe: { corps: 0xd9482b, clair: 0xffc9a1, sombre: 0x7c2415 },
-  veilleur: { corps: 0x6a56a8, clair: 0xe6d9ff, sombre: 0x332a57 },
-  fouisseur: { corps: 0x9a6b3f, clair: 0xf0d9a8, sombre: 0x4d3420 },
-  fele: { corps: 0x3f4a52, clair: 0xf08a3c, sombre: 0x23292e },
-  colosse: { corps: 0xb98f3a, clair: 0xf3dc97, sombre: 0x5a4218 },
+  moi: { corps: argile(0x1f8f8b), clair: argile(0xf3e6cf), sombre: argile(0x16494d) },
+  mannequin: { corps: bois(0xb98a55), clair: bois(0xe8cfa2), sombre: bois(0x6d4a2a) },
+  crabe: { corps: argile(0xd9482b), clair: argile(0xffc9a1), sombre: argile(0x7c2415) },
+  veilleur: { corps: roche(0x6a56a8), clair: roche(0xe6d9ff), sombre: roche(0x332a57) },
+  fouisseur: { corps: bois(0x9a6b3f), clair: bois(0xf0d9a8), sombre: bois(0x4d3420) },
+  fele: { corps: roche(0x3f4a52), clair: roche(0xf08a3c), sombre: roche(0x23292e) },
+  colosse: { corps: bronze(0xb98f3a), clair: bronze(0xf3dc97), sombre: bronze(0x5a4218) },
 };
 const COEUR = { orage: 0x6fd3ff, braise: 0xff7a2b, ressort: 0xb6e84a };
-const ACIER = 0x8f9aa3;
+const ACIER = metal(0x8f9aa3);
 // Chaque membre pointe vers +z depuis son attache.
 const FORMES = {
   foret: (p) => {
     const f = groupe(
       m(new T.ConeGeometry(0.3, 1, 7), ACIER, 0, 0, 0, Math.PI / 2),
-      ...[0, 1, 2].map((i) => m(new T.TorusGeometry(0.28 - i * 0.08, 0.04, 5, 9), 0x59626b, 0, 0, -0.3 + i * 0.28)),
+      ...[0, 1, 2].map((i) =>
+        m(new T.TorusGeometry(0.28 - i * 0.08, 0.04, 5, 9), metal(0x59626b), 0, 0, -0.3 + i * 0.28),
+      ),
     );
     f.position.z = 1.1;
     f.userData.tourne = 'z';
@@ -39,12 +42,12 @@ const FORMES = {
     return [m(boite(0.2, 0.5, 0.2), p.sombre, 0, 0.2, 0), v];
   },
   cloche: () => [
-    m(cyl(0.08, 0.08, 1), 0x7a5330, 0, 0, 0.5, Math.PI / 2),
-    m(cyl(0.22, 0.55, 0.8, 12), 0xd6a534, 0, -0.25, 1.1),
-    m(boule(0.16), 0x5a4218, 0, -0.68, 1.1),
+    m(cyl(0.08, 0.08, 1), bois(0x7a5330), 0, 0, 0.5, Math.PI / 2),
+    m(cyl(0.22, 0.55, 0.8, 12), bronze(0xd6a534), 0, -0.25, 1.1),
+    m(boule(0.16), bronze(0x5a4218), 0, -0.68, 1.1),
   ],
   marteau: (p) => [
-    m(cyl(0.09, 0.09, 1.5), 0x7a5330, 0, 0, 0.75, Math.PI / 2),
+    m(cyl(0.09, 0.09, 1.5), bois(0x7a5330), 0, 0, 0.75, Math.PI / 2),
     m(boite(0.95, 0.6, 0.6), ACIER, 0, 0, 1.5),
     m(boite(0.16, 0.7, 0.7), p.corps, 0, 0, 1.5),
   ],
@@ -60,10 +63,10 @@ const FORMES = {
   ],
   scie: (p) => [m(boite(0.22, 0.22, 0.9), p.sombre, 0, 0, 0.45), lame()],
   fleau: () => [
-    m(cyl(0.07, 0.07, 0.7), 0x7a5330, 0, 0, 0.35, Math.PI / 2),
+    m(cyl(0.07, 0.07, 0.7), bois(0x7a5330), 0, 0, 0.35, Math.PI / 2),
     m(new T.TorusGeometry(0.1, 0.035, 6, 8), ACIER, 0, 0, 0.8),
     m(new T.TorusGeometry(0.1, 0.035, 6, 8), ACIER, 0, 0, 0.96, 0, 1.5),
-    m(boule(0.36), 0x59626b, 0, 0, 1.35),
+    m(boule(0.36), metal(0x59626b), 0, 0, 1.35),
     ...[0, 1, 2, 3].map((i) =>
       m(
         new T.ConeGeometry(0.1, 0.28, 5),
@@ -78,13 +81,13 @@ const FORMES = {
     ),
   ],
   canon: (p) => [
-    m(cyl(0.2, 0.27, 1.25, 12), 0x4b545c, 0, 0, 0.6, Math.PI / 2),
+    m(cyl(0.2, 0.27, 1.25, 12), metal(0x4b545c), 0, 0, 0.6, Math.PI / 2),
     m(new T.TorusGeometry(0.21, 0.06, 6, 12), p.clair, 0, 0, 1.2),
     m(boite(0.5, 0.35, 0.45), p.corps, 0, -0.05, 0.05),
   ],
   soupape: (p) => [
-    m(cyl(0.24, 0.3, 0.7, 12), 0xc08a3a, 0, 0, 0.3, Math.PI / 2),
-    m(new T.ConeGeometry(0.34, 0.45, 12, 1, true), 0xe0ad5c, 0, 0, 0.8, -Math.PI / 2),
+    m(cyl(0.24, 0.3, 0.7, 12), bronze(0xc08a3a), 0, 0, 0.3, Math.PI / 2),
+    m(new T.ConeGeometry(0.34, 0.45, 12, 1, true), bronze(0xe0ad5c), 0, 0, 0.8, -Math.PI / 2),
     m(boule(0.12), p.clair, 0, 0.3, 0.2),
   ],
   bouclier: (p) => [
@@ -103,8 +106,8 @@ const FORMES = {
     ),
   ],
   oeil: () => [
-    m(cyl(0.1, 0.16, 0.5), 0x332a57, 0, 0, 0.2, Math.PI / 2),
-    m(boule(0.32), 0xffffff, 0, 0, 0.6),
+    m(cyl(0.1, 0.16, 0.5), metal(0x332a57), 0, 0, 0.2, Math.PI / 2),
+    m(boule(0.32), mat(0xffffff), 0, 0, 0.6),
     m(boule(0.17), mat(0xff3d5a, { emissive: 0xff3d5a, emissiveIntensity: 0.8 }), 0, 0, 0.83),
   ],
   helice: (p) => {
@@ -126,11 +129,11 @@ function doigt(c, l, s) {
 }
 function lame() {
   const g = groupe(
-    m(cyl(0.45, 0.45, 0.06, 14), 0xcfd6db, 0, 0, 0, 0, 0, Math.PI / 2),
+    m(cyl(0.45, 0.45, 0.06, 14), metal(0xcfd6db), 0, 0, 0, 0, 0, Math.PI / 2),
     ...Array.from({ length: 10 }, (_, i) =>
       m(
         new T.ConeGeometry(0.09, 0.18, 3),
-        0xcfd6db,
+        metal(0xcfd6db),
         0,
         Math.cos(i * 0.628) * 0.5,
         Math.sin(i * 0.628) * 0.5,
@@ -273,9 +276,9 @@ export function creerScene(canvas) {
   Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 40 });
   sol.shadow.bias = -0.002;
   sc.add(sol);
-  const terre = m(new T.CircleGeometry(60, 40), 0xcfe0a4, 0, -0.32, 0, -Math.PI / 2),
-    piste = m(cyl(RAYON + 1.6, RAYON + 2.1, 0.3, 40), 0xf0e3c8, 0, -0.15, 0),
-    rond = m(new T.RingGeometry(3.2, 3.35, 40), 0xd8c39b, 0, 0.012, 0, -Math.PI / 2);
+  const terre = m(new T.CircleGeometry(60, 40), herbe(0xcfe0a4), 0, -0.32, 0, -Math.PI / 2),
+    piste = m(cyl(RAYON + 1.6, RAYON + 2.1, 0.3, 40), sable(0xf0e3c8), 0, -0.15, 0),
+    rond = m(new T.RingGeometry(3.2, 3.35, 40), sable(0xd8c39b), 0, 0.012, 0, -Math.PI / 2);
   for (const x of [terre, piste, rond]) x.castShadow = false;
   const arene = groupe(piste, rond),
     village = creerVillage();
@@ -284,7 +287,15 @@ export function creerScene(canvas) {
     const a = (i / 14) * 6.283,
       h = 1 + ((i * 7) % 5) * 0.55;
     arene.add(
-      m(boite(1.3, h, 0.9), i % 3 ? 0xe2d0ae : 0xd9482b, Math.cos(a) * 13, h / 2 - 0.3, Math.sin(a) * 13, 0, -a + 0.3),
+      m(
+        boite(1.3, h, 0.9),
+        i % 3 ? roche(0xe2d0ae) : 0xd9482b,
+        Math.cos(a) * 13,
+        h / 2 - 0.3,
+        Math.sin(a) * 13,
+        0,
+        -a + 0.3,
+      ),
     );
   }
   for (let i = 0; i < 9; i++) {
@@ -293,7 +304,7 @@ export function creerScene(canvas) {
     sc.add(
       m(
         new T.ConeGeometry(4 + (i % 3) * 2, 6 + ((i * 3) % 5) * 1.6, 6),
-        i % 2 ? 0x86bfae : 0x6fae9f,
+        roche(i % 2 ? 0x86bfae : 0x6fae9f),
         Math.cos(a) * r,
         2,
         Math.sin(a) * r,
@@ -309,7 +320,8 @@ export function creerScene(canvas) {
     vise = null,
     mode = 'atelier',
     cible = new T.Vector3(0, 1.4, 0),
-    dist = 8;
+    dist = 8,
+    lent = 0;
   const v = new T.Vector3(),
     ray = new T.Raycaster();
   const jeter = (o) => {
@@ -334,6 +346,7 @@ export function creerScene(canvas) {
     arene.visible = mode !== 'village';
     village.g.visible = mode === 'village';
     terre.material.color.setHex(d.sol);
+    appliquer(terre.material, d.matiere);
     piste.material.color.setHex(d.piste);
     sc.background.setHex(d.ciel);
     sc.fog.color.setHex(d.ciel);
@@ -493,6 +506,12 @@ export function creerScene(canvas) {
     }
   }
   function maj(e, dt, reel) {
+    // Moins de 25 images par seconde pendant 3 s : on retire les motifs.
+    lent = reel > 0.04 ? lent + reel : Math.max(0, lent - reel);
+    if (lent > 3 && !canvas.dataset.uni) {
+      canvas.dataset.uni = 1;
+      couper(sc);
+    }
     if (mode === 'village') {
       marcher(dt);
       village.anime(performance.now() / 1000);

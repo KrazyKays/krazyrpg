@@ -1,57 +1,60 @@
 // Le village de Terrecuite : cinq lieux autour d'une place, et leurs habitants.
 import * as T from '../lib/three.module.min.js';
 import { boite, boule, cyl, groupe, m, mat } from './formes.js';
+import { argile, bois, bronze, crepi, feuille, metal, pierre, sable, tissu, tuile } from './matieres.js';
 
-const MUR = 0xf3e3c6,
-  TUILE = 0xc9553a,
-  BOIS = 0x7a5330;
+const MUR = crepi(0xf3e3c6),
+  TUILE = tuile(0xc9553a),
+  BOIS = bois(0x7a5330);
 const maison = (l, h, p, mur, toit) => [
   m(boite(l, h, p), mur, 0, h / 2, 0),
   m(new T.ConeGeometry(Math.max(l, p) * 0.82, h * 0.75, 4), toit, 0, h * 1.36, 0, 0, Math.PI / 4),
   m(boite(0.75, 1.2, 0.1), BOIS, 0, 0.6, p / 2 + 0.03),
-  ...[-1, 1].map((s) => m(boite(0.45, 0.45, 0.08), 0x8fd3d6, s * l * 0.33, h * 0.62, p / 2 + 0.03)),
+  ...[-1, 1].map((s) => m(boite(0.45, 0.45, 0.08), mat(0x8fd3d6), s * l * 0.33, h * 0.62, p / 2 + 0.03)),
 ];
 function habitant(robe, peau, chapeau) {
   return groupe(
-    m(new T.ConeGeometry(0.42, 1.15, 8), robe, 0, 0.57, 0),
-    m(boule(0.26), peau, 0, 1.25, 0),
-    m(cyl(0.05, 0.3, 0.3, 8), chapeau, 0, 1.5, 0),
-    ...[-1, 1].map((s) => m(boule(0.04), 0x1c2f33, s * 0.1, 1.28, 0.24)),
+    m(new T.ConeGeometry(0.42, 1.15, 8), tissu(robe), 0, 0.57, 0),
+    m(boule(0.26), mat(peau), 0, 1.25, 0),
+    m(cyl(0.05, 0.3, 0.3, 8), tissu(chapeau), 0, 1.5, 0),
+    ...[-1, 1].map((s) => m(boule(0.04), mat(0x1c2f33), s * 0.1, 1.28, 0.24)),
   );
 }
 const BATIMENTS = {
   atelier: () => {
-    const roue = m(new T.TorusGeometry(0.55, 0.14, 6, 10), 0x8f9aa3, 0, 2.35, 1.25);
+    const roue = m(new T.TorusGeometry(0.55, 0.14, 6, 10), metal(0x8f9aa3), 0, 2.35, 1.25);
     roue.userData.tourne = 1;
-    return [...maison(2.7, 1.9, 2.1, 0xd8ecea, 0x14706d), roue];
+    return [...maison(2.7, 1.9, 2.1, crepi(0xd8ecea), tuile(0x14706d)), roue];
   },
   forge: () => [
-    ...maison(2.5, 1.6, 2, 0xb9a58c, 0x5a4a42),
-    m(boite(0.6, 2.8, 0.6), 0x6d5a4e, 1, 1.4, -0.5),
-    m(boite(0.7, 0.35, 0.4), 0x4b545c, -1.5, 0.6, 1.3),
+    ...maison(2.5, 1.6, 2, pierre(0xb9a58c), tuile(0x5a4a42)),
+    m(boite(0.6, 2.8, 0.6), pierre(0x6d5a4e), 1, 1.4, -0.5),
+    m(boite(0.7, 0.35, 0.4), metal(0x4b545c), -1.5, 0.6, 1.3),
     m(cyl(0.2, 0.28, 0.45), BOIS, -1.5, 0.22, 1.3),
     m(boule(0.22), mat(0xff7a2b, { emissive: 0xff7a2b, emissiveIntensity: 1 }), 1, 2.85, -0.5),
   ],
   place: () => [
     ...maison(2.8, 2.1, 2, MUR, TUILE),
-    m(boite(0.9, 4.2, 0.9), 0xe6cfa6, 0, 2.1, -0.4),
+    m(boite(0.9, 4.2, 0.9), crepi(0xe6cfa6), 0, 2.1, -0.4),
     m(new T.ConeGeometry(0.85, 1.1, 4), TUILE, 0, 4.7, -0.4, 0, Math.PI / 4),
-    m(cyl(0.16, 0.34, 0.45, 10), 0xd6a534, 0, 3.6, 0.15),
+    m(cyl(0.16, 0.34, 0.45, 10), bronze(0xd6a534), 0, 3.6, 0.15),
   ],
   echoppe: () => [
-    ...maison(2.3, 1.6, 1.8, 0xf7e7b9, 0x6b51ad),
-    ...[0, 1, 2, 3, 4].map((i) => m(boite(0.5, 0.08, 1), i % 2 ? 0xfffaf0 : 0xcf3d20, -1 + i * 0.5, 1.45, 1.3, 0.35)),
+    ...maison(2.3, 1.6, 1.8, crepi(0xf7e7b9), tuile(0x6b51ad)),
+    ...[0, 1, 2, 3, 4].map((i) =>
+      m(boite(0.5, 0.08, 1), tissu(i % 2 ? 0xfffaf0 : 0xcf3d20), -1 + i * 0.5, 1.45, 1.3, 0.35),
+    ),
     m(boite(0.6, 0.6, 0.6), BOIS, -1.35, 0.3, 1.2, 0, 0.3),
-    m(boite(0.5, 0.5, 0.5), 0x9a6b3f, 1.35, 0.25, 1.1, 0, -0.4),
-    m(boule(0.2), 0xe8792b, 1.35, 0.6, 1.1),
+    m(boite(0.5, 0.5, 0.5), bois(0x9a6b3f), 1.35, 0.25, 1.1, 0, -0.4),
+    m(boule(0.2), mat(0xe8792b), 1.35, 0.6, 1.1),
   ],
   porte: () => [
     ...[-1.5, 1.5].flatMap((x) => [
-      m(boite(0.8, 3, 0.8), 0xe2d0ae, x, 1.5, 0),
+      m(boite(0.8, 3, 0.8), pierre(0xe2d0ae), x, 1.5, 0),
       m(new T.ConeGeometry(0.7, 0.8, 4), TUILE, x, 3.4, 0, 0, Math.PI / 4),
     ]),
-    m(boite(3, 0.5, 0.6), 0xe2d0ae, 0, 2.6, 0),
-    ...[-2.9, 2.9].map((x) => m(boite(2, 1.5, 0.5), 0xd6c096, x, 0.75, 0)),
+    m(boite(3, 0.5, 0.6), pierre(0xe2d0ae), 0, 2.6, 0),
+    ...[-2.9, 2.9].map((x) => m(boite(2, 1.5, 0.5), pierre(0xd6c096), x, 0.75, 0)),
   ],
 };
 const GENS = {
@@ -79,7 +82,7 @@ export function creerVillage() {
     o.castShadow = false;
     return o;
   };
-  g.add(dalle(9.6, 0xdccba0, -0.03), dalle(4.9, 0xf0e3c8, 0));
+  g.add(dalle(9.6, sable(0xdccba0), -0.03), dalle(4.9, pierre(0xf0e3c8), 0));
   for (const [id, L] of Object.entries(LIEUX)) {
     const b = groupe(...BATIMENTS[id]());
     b.position.copy(L.pos);
@@ -110,8 +113,11 @@ export function creerVillage() {
   ])
     g.add(
       ...(k === 2
-        ? [m(cyl(0.2, 0.35, 0.6, 8), TUILE, x, 0.3, z), m(cyl(0.24, 0.18, 0.15, 8), 0xe6a37f, x, 0.66, z)]
-        : [m(cyl(0.12, 0.18, 0.9, 6), BOIS, x, 0.45, z), m(boule(0.8), k ? 0x7fb069 : 0xa3c46a, x, 1.4, z)]),
+        ? [
+            m(cyl(0.2, 0.35, 0.6, 8), argile(0xc9553a), x, 0.3, z),
+            m(cyl(0.24, 0.18, 0.15, 8), argile(0xe6a37f), x, 0.66, z),
+          ]
+        : [m(cyl(0.12, 0.18, 0.9, 6), BOIS, x, 0.45, z), m(boule(0.8), feuille(k ? 0x7fb069 : 0xa3c46a), x, 1.4, z)]),
     );
   return {
     g,
