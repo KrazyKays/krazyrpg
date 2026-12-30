@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>L'Atelier des Golems</title>
+    <meta
+      name="claude:search"
+      content="Prototype jouable en 3D, en français. On assemble un golem pièce par pièce dans un atelier (châssis, cœur, membres, organes, instinct), puis on le regarde combattre dans une arène de pierre claire et on arrache des pièces à l'adversaire. Robot builder, combat automatique, theorycrafting."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fffaf0;
+        --bg2: #f1e6d2;
+        --bg3: #d9c7a4;
+        --ink: #1c2f33;
+        --mut: #5b6a68;
+        --vif: #cf3d20;
+        --eau: #14706d;
+        --bon: #2c7328;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.4 'Avenir Next',
+          Avenir,
+          'Segoe UI',
+          Roboto,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      #scene {
+        position: sticky;
+        top: 0;
+        height: 38dvh;
+        background: #a9dbe0;
+        z-index: 2;
+        overflow: hidden;
+      }
+      .lutte #scene {
+        height: 46dvh;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      #hud {
+        background: #fffaf0d9;
+        border-radius: 12px;
+        padding: 4px 10px;
+        line-height: 1.2;
+        position: absolute;
+        inset: 8px 10px auto;
+        pointer-events: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 14px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      #hud:empty {
+        display: none;
+      }
+      .pieces .on .jauge i {
+        background: #fff;
+      }
+      #hud > div:nth-child(2n) {
+        text-align: right;
+      }
+      .jauge {
+        height: 9px;
+        background: #1c2f3355;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 2px 0;
+      }
+      .jauge i {
+        display: block;
+        height: 100%;
+        background: var(--eau);
+      }
+      .jauge.r i {
+        background: var(--vif);
+      }
+      .jauge.c i {
+        background: #e8792b;
+      }
+      .jauge.v i {
+        background: #6b51ad;
+      }
+      .flot {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font: 800 19px system-ui;
+        color: #fff;
+        background: var(--vif);
+        border-radius: 8px;
+        padding: 0 6px;
+        pointer-events: none;
+        animation: f 0.8s forwards;
+      }
+      .flot.moi {
+        background: #33484d;
+      }
+      @keyframes f {
+        to {
+          transform: translate(-50%, -190%);
+          opacity: 0;
+        }
+      }
+      #annonce {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        text-align: center;
+        font-weight: 800;
+        font-size: 19px;
+        pointer-events: none;
+      }
+      #annonce span {
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 5px 12px;
+      }
+      main {
+        padding: 12px 14px 92px;
+        max-width: 640px;
+        margin: auto;
+      }
+      .lutte main {
+        padding-bottom: 14px;
+      }
+      h1 {
+        font-size: 27px;
+        line-height: 1.05;
+        margin: 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 20px 0 7px;
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      small {
+        color: var(--mut);
+        font-size: 14px;
+        display: block;
+        line-height: 1.3;
+      }
+      .plus {
+        color: var(--bon);
+      }
+      .moins {
+        color: var(--vif);
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--bg2);
+        border: 0;
+        border-radius: 11px;
+        min-height: 44px;
+        padding: 7px 11px;
+        text-align: left;
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+      }
+      select {
+        width: 100%;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--vif);
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .on {
+        background: var(--eau);
+        color: #fff;
+      }
+      .on small {
+        color: #d6efec;
+      }
+      .go {
+        background: var(--vif);
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
+      }
+      .row {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .row > * {
+        flex: 1;
+        text-align: center;
+      }
+      .list {
+        display: grid;
+        gap: 6px;
+      }
+      .list b,
+      .g2 b {
+        display: block;
+      }
+      .g2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .g3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .g3 button {
+        text-align: center;
+      }
+      .tete {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .tete button {
+        text-align: center;
+      }
+      .mes {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 5px 10px;
+        align-items: center;
+        font-size: 15px;
+        margin: 12px 0;
+      }
+      .mes .jauge {
+        background: var(--bg3);
+      }
+      .banc {
+        background: var(--ink);
+        color: #fff;
+        border-radius: 14px;
+        padding: 10px 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 10px;
+      }
+      .banc > b,
+      .banc > button {
+        flex-shrink: 0;
+      }
+      .banc > b {
+        font-size: 36px;
+        line-height: 1;
+      }
+      .banc small {
+        color: #cfdcda;
+      }
+      .banc .plus {
+        color: #a7e58e;
+      }
+      .banc .moins {
+        color: #ffab95;
+      }
+      .regle {
+        display: grid;
+        grid-template-columns: 1fr 1fr 44px;
+        gap: 5px;
+        margin-bottom: 6px;
+      }
+      .regle button {
+        padding: 0;
+        text-align: center;
+      }
+      .barre {
+        position: fixed;
+        inset: auto 0 0;
+        background: var(--ink);
+        padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px));
+        z-index: 3;
+      }
+      .barre > div {
+        max-width: 612px;
+        margin: auto;
+        flex-wrap: nowrap;
+      }
+      .barre button {
+        padding: 6px;
+      }
+      .pieces {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 5px;
+      }
+      .pieces > * {
+        font-size: 14px;
+        padding: 5px 9px;
+        background: var(--bg2);
+        border-radius: 10px;
+        line-height: 1.25;
+      }
+      .pieces .on {
+        background: var(--eau);
+      }
+      .pieces .ko {
+        opacity: 0.5;
+        text-decoration: line-through;
+      }
+      .pieces .jauge {
+        height: 6px;
+        background: var(--bg3);
+      }
+      .bilan td,
+      .bilan th {
+        padding: 5px 3px;
+        border-bottom: 1px solid var(--bg3);
+        text-align: right;
+        font-size: 15px;
+      }
+      .bilan {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .bilan td:first-child,
+      .bilan th:first-child {
+        text-align: left;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--bg3);
+        font-size: 15px;
+      }
+      #sheet {
+        position: fixed;
+        inset: 0;
+        background: #0f1f2299;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 6;
+      }
+      #sheet > div {
+        background: var(--bg);
+        width: 100%;
+        max-width: 640px;
+        max-height: 86vh;
+        overflow: auto;
+        padding: 16px;
+        border-radius: 18px 18px 0 0;
+      }
+      #sheet h2:first-child {
+        margin-top: 0;
+      }
+      #bulle {
+        position: fixed;
+        z-index: 9;
+        width: 260px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 10px;
+        padding: 8px 11px;
+        font-size: 14px;
+        pointer-events: none;
+      }
+      @media (min-width: 860px) {
+        body {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 470px;
+        }
+        #scene,
+        .lutte #scene {
+          height: 100dvh;
+        }
+        main {
+          width: 100%;
+          height: 100dvh;
+          overflow: auto;
+          margin: 0;
+          padding: 20px 20px 92px;
+        }
+        .barre {
+          left: auto;
+          width: 470px;
+        }
+        #sheet {
+          justify-content: flex-end;
+        }
+        #sheet > div {
+          max-width: 470px;
+          border-radius: 18px 0 0;
+        }
+        #hud {
+          inset: 16px 24px auto;
+          font-size: 17px;
+        }
+        .jauge {
+          height: 12px;
+        }
+        .pieces .jauge,
+        .mes .jauge {
+          height: 7px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flot {
+          animation-duration: 0.01s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene">
+      <canvas id="c" aria-label="Vue 3D du golem"></canvas>
+      <div id="hud"></div>
+      <div id="flots"></div>
+      <div id="annonce" aria-live="polite"></div>
+    </div>
+    <main id="vue">
+      <h1>L'Atelier des Golems</h1>
+      <p>Chargement…</p>
+    </main>
+    <div id="sheet" hidden></div>
+    <div id="bulle" role="tooltip" hidden></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
