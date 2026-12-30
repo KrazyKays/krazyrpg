@@ -9,6 +9,8 @@ const RUGOSITE = { metal: 0.42, bronze: 0.45, eau: 0.35, sable: 0.95, herbe: 0.9
 
 const OUTILS = `
 varying vec3 vB;
+vec3 gN; // normale de la face, dans le repère de la pièce
+float gPas; // taille d'un pixel sur la pièce
 float ha(vec3 p) { p = fract(p * 0.3183 + vec3(0.71, 0.113, 0.419)) * 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float br(vec3 x) {
   vec3 i = floor(x), f = fract(x);
@@ -19,24 +21,73 @@ float br(vec3 x) {
     f.z);
 }
 // Bruit centré sur 0, effacé quand un pixel couvre trop de motif : sinon il scintille au loin.
-float loin(float f) { return 1.0 - smoothstep(0.25, 0.7, length(fwidth(vB)) * f); }
-float gr(float f) { return (br(vB * f + f) - 0.5) * loin(f); }`;
+float loin(float f) { return 1.0 - smoothstep(0.25, 0.7, gPas * f); }
+float gr(float f) { return (br(vB * f + f) - 0.5) * loin(f); }
+// z suit la longueur de la pièce
+vec3 long3(vec3 p) {
+  #if AXE == 0
+    return p.yzx;
+  #elif AXE == 1
+    return p.xzy;
+  #else
+    return p;
+  #endif
+}
+vec2 plan(vec3 p) { vec3 A = abs(gN); return A.y > max(A.x, A.z) ? p.xz : A.x > A.z ? p.zy : p.xy; }`;
+
+// Carte de relief : hauteur de la surface, en unités de la pièce.
+const HAUTEUR = `
+float haut(vec3 p) {
+  vec3 q = long3(p);
+  vec2 face = plan(p);
+  #if MATIERE == 1 // tour de potier, bosses, pores
+    return br(p * 5.0) * 0.05 + sin(p.y * 42.0 + (br(p * 2.0 + 2.0) - 0.5) * 6.0) * 0.0018 * loin(9.0) - smoothstep(0.7, 0.8, br(p * 20.0)) * 0.014 * loin(20.0);
+  #elif MATIERE == 2 // veines en creux
+    float v = br(vec3(q.xy * 4.0, q.z * 0.8));
+    return sin((q.x + q.y * 0.7 + v * 0.5) * 38.0) * 0.008 * loin(9.0) + br(vec3(q.xy * 40.0, q.z * 2.5)) * 0.008 * loin(40.0) + v * 0.03;
+  #elif MATIERE == 3 // bosses et rayures
+    return smoothstep(0.55, 0.8, br(p * 6.0)) * -0.03 + br(vec3(q.xy * 50.0, q.z * 1.5)) * 0.003 * loin(40.0);
+  #elif MATIERE == 4 // coups de marteau
+    return abs(br(p * 8.0) - 0.5) * -0.07 + br(p * 3.0) * 0.04;
+  #elif MATIERE == 5 // éclats et fissures
+    return abs(br(p * 2.4) - 0.5) * 0.16 + br(p * 7.0) * 0.045 * loin(7.0) - (1.0 - smoothstep(0.0, 0.03, abs(br(p * 1.6 + 9.0) - 0.5))) * 0.03 * loin(16.0);
+  #elif MATIERE == 6 // blocs bombés, joints creux
+    vec2 T = vec2(0.62, 0.36), b = face / T;
+    b.x += 0.5 * mod(floor(b.y), 2.0);
+    vec2 f = fract(b), e = min(f, 1.0 - f) * T;
+    return smoothstep(0.0, 0.07, min(e.x, e.y)) * 0.045 * loin(6.0) + br(p * 9.0) * 0.022 * loin(9.0);
+  #elif MATIERE == 7 // grains de crépi
+    return br(p * 14.0) * 0.022 * loin(14.0) + br(p * 5.0) * 0.03;
+  #elif MATIERE == 8 // chaque tuile recouvre la suivante
+    vec2 b = vec2(dot(p, normalize(vec3(gN.z, 0.0, -gN.x) + 1e-5)) / 0.34, p.y / 0.24);
+    b.x += 0.5 * mod(floor(b.y), 2.0);
+    vec2 f = fract(b);
+    float x = (f.x - 0.5) * 2.0;
+    return ((1.0 - fract(f.y - 0.45 * x * x)) * 0.07 + (1.0 - x * x) * 0.03) * loin(5.0);
+  #elif MATIERE == 9 // ondulations, cailloux
+    return sin(face.x * 4.0 + br(p * 0.9) * 9.0) * 0.012 + smoothstep(0.76, 0.86, br(p * 5.0)) * 0.009 * loin(5.0) + br(p * 24.0) * 0.008 * loin(24.0);
+  #elif MATIERE == 10 // touffes et brins
+    return br(p * 1.6) * 0.1 + br(vec3(p.x * 20.0, p.y * 5.0, 0.0)) * 0.03 * loin(14.0);
+  #elif MATIERE == 11 // paquets de feuilles
+    return br(p * 6.0) * 0.12 + br(p * 14.0) * 0.04 * loin(14.0);
+  #elif MATIERE == 12 // plis
+    return br(vec3(p.x * 8.0, p.y * 0.8, p.z * 8.0)) * 0.08;
+  #elif MATIERE == 13 // vagues
+    return br(vec3(p.x * 0.5, p.y * 1.7, 3.0)) * 0.3;
+  #else
+    return 0.0;
+  #endif
+}`;
 
 const MOTIFS = `
 {
-  vec3 p = vB, N = normalize(cross(dFdx(vB), dFdy(vB)) + 1e-9), A = abs(N);
-  #if AXE == 0
-    vec3 q = p.yzx;
-  #elif AXE == 1
-    vec3 q = p.xzy;
-  #else
-    vec3 q = p;
-  #endif
-  vec2 face = A.y > max(A.x, A.z) ? p.xz : A.x > A.z ? p.zy : p.xy;
+  gN = normalize(cross(dFdx(vB), dFdy(vB)) + 1e-9);
+  gPas = length(fwidth(vB));
+  vec3 p = vB, q = long3(p);
+  vec2 face = plan(p);
   float k = 1.0;
   #if MATIERE == 1 // argile : lignes de tour et pores
     float g = gr(2.0), pores = smoothstep(0.7, 0.8, br(p * 20.0)) * loin(20.0);
-    relief = gr(6.0) * 0.02;
     k += g * 0.2 + gr(6.0) * 0.14 + sin(p.y * 42.0 + g * 6.0) * 0.035 * loin(9.0) - pores * 0.2;
   #elif MATIERE == 2 // bois : veines dans la longueur
     float v = br(vec3(q.xy * 4.0, q.z * 0.8));
@@ -50,12 +101,10 @@ const MOTIFS = `
     float vert = smoothstep(0.52, 0.75, br(p * 3.5 + 5.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.42, 0.33), vert * 0.5);
     k += gr(8.0) * 0.3;
-    relief = gr(8.0) * 0.02;
     rugueux = vert * 0.4;
   #elif MATIERE == 5 // roche : grandes taches et fissures
     float fis = 1.0 - smoothstep(0.0, 0.03, abs(br(p * 1.6 + 9.0) - 0.5));
     k += gr(0.6) * 0.25 + gr(2.4) * 0.25 + gr(11.0) * 0.2 - fis * 0.3 * loin(16.0);
-    relief = gr(2.4) * 0.05 - fis * 0.01 * loin(16.0);
   #elif MATIERE == 6 // pierre taillée : blocs et joints
     vec2 T = vec2(0.62, 0.36), b = face / T;
     b.x += 0.5 * mod(floor(b.y), 2.0);
@@ -64,9 +113,8 @@ const MOTIFS = `
     k += ((ha(vec3(floor(b), 1.0)) - 0.5) * 0.18 - joint * 0.24) * loin(4.0) + gr(9.0) * 0.18;
   #elif MATIERE == 7 // crépi
     k += gr(1.3) * 0.16 + gr(14.0) * 0.22;
-    relief = gr(14.0) * 0.012;
   #elif MATIERE == 8 // tuiles : rangs décalés, bord arrondi
-    vec2 b = vec2(dot(p, normalize(vec3(N.z, 0.0, -N.x) + 1e-5)) / 0.34, p.y / 0.24);
+    vec2 b = vec2(dot(p, normalize(vec3(gN.z, 0.0, -gN.x) + 1e-5)) / 0.34, p.y / 0.24);
     b.x += 0.5 * mod(floor(b.y), 2.0);
     vec2 f = fract(b);
     float bas = f.y - 0.45 * pow(abs(f.x - 0.5) * 2.0, 2.0);
@@ -78,7 +126,6 @@ const MOTIFS = `
   #elif MATIERE == 11 // feuillage : paquets de feuilles
     float f = br(p * 6.0);
     k += (smoothstep(0.35, 0.65, f) - 0.5) * 0.3 + gr(14.0) * 0.3;
-    relief = f * 0.03;
   #elif MATIERE == 12 // tissu : plis tombants et trame
     k += (br(vec3(p.x * 8.0, p.y * 0.8, p.z * 8.0)) - 0.5) * 0.3 + sin(face.x * 130.0) * sin(face.y * 130.0) * 0.08 * loin(30.0);
   #elif MATIERE == 13 // eau : crêtes claires
@@ -92,8 +139,8 @@ function dessiner(s) {
     .replace('#include <common>', '#include <common>\nvarying vec3 vB;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', `#include <common>${OUTILS}`)
-    .replace('#include <color_fragment>', `#include <color_fragment>\nfloat relief = 0.0, rugueux = 0.0;${MOTIFS}`)
+    .replace('#include <common>', `#include <common>${OUTILS}${HAUTEUR}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>\nfloat rugueux = 0.0;${MOTIFS}`)
     .replace(
       '#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + rugueux, 0.2, 1.0);',
@@ -101,9 +148,14 @@ function dessiner(s) {
     .replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
-{ vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx);
+{ // Pente mesurée en décalant le point d'un pixel, et bornée : le bord d'une tuile est une marche.
+  vec3 ex = dFdx(vB), ey = dFdy(vB);
+  float h = haut(vB), hx = length(ex), hy = length(ey);
+  hx = clamp(haut(vB + ex) - h, -hx, hx);
+  hy = clamp(haut(vB + ey) - h, -hy, hy);
+  vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx);
   float d = dot(dx, r1);
-  normal = normalize(abs(d) * normal - sign(d) * (dFdx(relief) * r1 + dFdy(relief) * r2)); }`,
+  normal = normalize(abs(d) * normal - sign(d) * (hx * r1 + hy * r2)); }`,
     );
 }
 
