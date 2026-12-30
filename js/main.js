@@ -338,9 +338,9 @@ function majCombat(force) {
       oc('repli') > 0 ? oc('repli') : 0,
       e.f.map((f) => f.m.map((p) => Math.round(p.pv))).join(),
     ].join('|');
+  $('#temps').textContent = `${Math.floor(e.t)} s`;
   if (cle === cleP && !force) return;
   cleP = cle;
-  $('#temps').textContent = `${Math.floor(e.t)} s`;
   // Mise à jour en place : recréer les boutons ferait perdre les appuis.
   for (const [id, n] of [
     ['force', 'Surchauffe'],
@@ -407,6 +407,7 @@ function lire() {
   }
 }
 function bilan() {
+  $('#bulle').hidden = true;
   const [a, b] = e.f,
     k = e.ennemi,
     inerte = ENNEMIS[k].inerte,
@@ -668,7 +669,8 @@ const ACT = {
   },
 };
 document.addEventListener('click', (ev) => {
-  $('#bulle').hidden = true;
+  // Au doigt, pas de survol : toucher une pièce montre son effet, toucher ailleurs le referme.
+  bulle(ev.target.closest('[data-tip]'), ev.clientX, ev.clientY);
   const b = ev.target.closest('[data-a]');
   if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v, b.dataset);
   else if (ev.target.id === 'sheet' && $('#sheet [data-a=ferme]')) ferme();
@@ -687,15 +689,16 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && $('#sheet [data-a=ferme]')) ferme();
 });
-document.addEventListener('pointermove', (ev) => {
-  if (ev.pointerType !== 'mouse') return;
-  const el = ev.target.closest?.('[data-tip]'),
-    b = $('#bulle');
+function bulle(el, x, y) {
+  const b = $('#bulle');
   b.hidden = !el;
   if (!el) return;
   b.innerHTML = `<b>${MEMBRES[el.dataset.tip].n}</b><br>${fiche(el.dataset.tip)}`;
-  b.style.left = Math.min(innerWidth - 268, ev.clientX + 14) + 'px';
-  b.style.top = Math.min(innerHeight - b.offsetHeight - 8, ev.clientY + 16) + 'px';
+  b.style.left = Math.max(8, Math.min(innerWidth - 268, x + 14)) + 'px';
+  b.style.top = Math.min(innerHeight - b.offsetHeight - 8, y + 16) + 'px';
+}
+document.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType === 'mouse') bulle(ev.target.closest?.('[data-tip]'), ev.clientX, ev.clientY);
 });
 // Toucher la scène : glisser tourne la caméra, un appui bref choisit une pièce.
 const c = $('#c');
@@ -733,7 +736,7 @@ addEventListener('pointerup', (ev) => {
 try {
   scene = creerScene(c);
 } catch (err) {
-  console.error(err);
+  reportError(err); // visible dans le rapport ?debug=1
   $('#vue').innerHTML =
     '<h1>3D indisponible</h1><p>Ton navigateur n’a pas pu démarrer WebGL. Essaie avec un autre navigateur, ou active l’accélération graphique.</p>';
 }

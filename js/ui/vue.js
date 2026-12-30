@@ -354,6 +354,7 @@ export function creerScene(canvas) {
     fin: null,
   };
   function placer(b) {
+    promene.fin = null;
     mode = 'village';
     vider();
     tourne = 0;

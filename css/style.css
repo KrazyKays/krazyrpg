@@ -437,6 +437,9 @@ li {
   width: 100%;
   margin-top: 8px;
 }
+.rangs > button {
+  flex: 1 0 68px;
+}
 .rangs {
   margin-top: 8px;
 }
@@ -467,6 +470,8 @@ li {
   display: none;
 }
 #debug {
+  max-height: 50vh;
+  overflow: auto;
   position: fixed;
   top: 90px;
   left: 8px;

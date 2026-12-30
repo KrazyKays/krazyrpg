@@ -72,7 +72,6 @@ Avant chaque commit : `lint`, `test`, `build` doivent passer.
 - Simplicité (plus petit changement complet, pas de code mort ni de TODO sans issue, commentaires pour le *pourquoi*) : `.claude/rules/simplicite.md`, toujours chargé.
 
 Écarts connus du jeu actuel, à ne pas corriger sans demande :
-- pendant un combat, l'effet d'une pièce ne se lit qu'au survol (`data-tip`) ; au doigt, il faut passer par l'atelier ;
 - pas de gestion de l'encoche (`viewport-fit=cover`), pas de `manifest.webmanifest`, pas de son.
 
 ## 7. Tests par le propriétaire (sur téléphone)

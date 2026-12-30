@@ -30,6 +30,7 @@ test('la première quête se joue du début à la fin, et la partie survit au re
   await page.locator('#o-vitesse').click();
   await page.locator('#lui [data-v=o]').click();
   await expect(page.locator('#lui .on')).toContainText('Épines');
+  await expect(page.locator('#bulle')).toContainText('Renvoie 40 %');
   await capture(page, testInfo, 'combat');
   await expect(page.locator('#sheet h1')).toContainText('Victoire', { timeout: 60_000 });
   await capture(page, testInfo, 'bilan');
@@ -77,4 +78,29 @@ test('?debug=1 affiche les erreurs et copie le rapport', async ({ page, context 
   await capture(page, testInfo, 'debug');
   expect(erreurs).toEqual(['essai']); // l'erreur provoquée, et rien d'autre
   erreurs.length = 0;
+});
+
+test('les cinq rangs tiennent dans leurs boutons, et WebGL absent est signalé', async ({ page }, testInfo) => {
+  await page.goto('./');
+  await page.evaluate(async () => {
+    const s = JSON.parse(localStorage.getItem('krazyrpg.golems'));
+    localStorage.setItem('krazyrpg.golems', JSON.stringify({ ...s, rangs: { fouisseur: 5 } }));
+  });
+  await page.reload();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.locator('.barre [data-a=carte]').click();
+  await expect(page.locator('.rangs button')).toHaveCount(5);
+  await capture(page, testInfo, 'rangs');
+  const debordent = await page
+    .locator('.rangs button')
+    .evaluateAll((l) => l.filter((b) => b.scrollWidth > b.clientWidth).length);
+  expect(debordent).toBe(0);
+
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('./?debug=1');
+  await expect(page.locator('h1')).toHaveText('3D indisponible');
+  await expect(page.locator('#debug pre')).toContainText('WebGL');
+  erreurs.length = 0; // la panne est provoquée
 });
