@@ -4,6 +4,7 @@ import { RAYON, calcul } from '../combat/moteur.js';
 import { ENNEMIS, MEMBRES } from '../data/golems.js';
 import { mat, boite, cyl, boule, m, groupe } from './formes.js';
 import { appliquer, email, argile, bois, bronze, couper, metal, roche, sable, herbe } from './matieres.js';
+import { creerCiel } from './ciel.js';
 import { REGIONS } from '../data/quetes.js';
 import { creerVillage, LIEUX } from './village.js';
 
@@ -265,17 +266,15 @@ export function creerScene(canvas) {
   rendu.setPixelRatio(Math.min(2, devicePixelRatio));
   rendu.shadowMap.enabled = true;
   const sc = new T.Scene();
-  sc.background = new T.Color(0xa9dbe0);
   sc.fog = new T.Fog(0xa9dbe0, 26, 60);
   const cam = new T.PerspectiveCamera(38, 1, 0.1, 100);
-  sc.add(new T.HemisphereLight(0xe8fbff, 0xc7a878, 1.7));
-  const sol = new T.DirectionalLight(0xfff1d6, 2.6);
-  sol.position.set(7, 13, 6);
+  const sol = new T.DirectionalLight();
   sol.castShadow = true;
   sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, far: 40 });
   sol.shadow.bias = -0.002;
   sc.add(sol);
+  const eclairer = creerCiel(rendu, sc, sol);
   const terre = m(new T.CircleGeometry(60, 40), herbe(0xcfe0a4), 0, -0.32, 0, -Math.PI / 2),
     piste = m(cyl(RAYON + 1.6, RAYON + 2.1, 0.3, 40), sable(0xf0e3c8), 0, -0.15, 0),
     rond = m(new T.RingGeometry(3.2, 3.35, 40), sable(0xd8c39b), 0, 0.012, 0, -Math.PI / 2);
@@ -348,8 +347,7 @@ export function creerScene(canvas) {
     terre.material.color.setHex(d.sol);
     appliquer(terre.material, d.matiere);
     piste.material.color.setHex(d.piste);
-    sc.background.setHex(d.ciel);
-    sc.fog.color.setHex(d.ciel);
+    eclairer(d);
   };
   // Le golem du joueur se promène : même forme qu'un lutteur, pour réutiliser l'animation.
   const promene = {

@@ -15,7 +15,7 @@ paths:
 - L'interface est écrite avec `innerHTML` : n'y mettre aucun texte saisi par le joueur sans l'échapper (il n'y en a pas aujourd'hui).
 
 ## Matières
-`js/ui/matieres.js` dessine le motif de chaque matière dans le shader, sans image : la couleur dans `MOTIFS`, le relief dans `HAUTEUR` (`haut(p)`, appelée trois fois par pixel, donc à garder légère), la brillance dans `RUGUEUX`. Tout nouvel objet déclare la sienne : `m(geo, bois(0x7a5330), …)`. Une couleur seule vaut de l'argile ; `mat(0x…)` reste lisse (yeux, lueurs, vitres, peau). Le sol d'une région se choisit avec `matiere` dans `REGIONS`.
+`js/ui/matieres.js` dessine le motif de chaque matière dans le shader, sans image : la couleur dans `MOTIFS`, le relief dans `HAUTEUR` (`haut(p)`, appelée trois fois par pixel, donc à garder légère), la brillance dans `RUGUEUX`. Tout nouvel objet déclare la sienne : `m(geo, bois(0x7a5330), …)`. Une couleur seule vaut de l'argile ; `mat(0x…)` reste lisse (yeux, lueurs, vitres, peau). Le sol d'une région se choisit avec `matiere` dans `REGIONS`, son ciel avec `ciel` (couleur) et `soir: true` (soleil couchant) ; `js/ui/ciel.js` en tire le fond, l'éclairage ambiant et les reflets, une seule fois par région.
 
 ## Three.js
 `js/lib/three.module.min.js` est la version 0.187.0 réduite aux classes utilisées. Pour utiliser une classe de plus, le régénérer hors du dépôt, avec la liste complète des classes `T.…` de `js/ui/` :

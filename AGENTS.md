@@ -28,7 +28,7 @@ js/
   data/            # golems (châssis, cœurs, membres, organes, adversaires), quetes (régions, habitants, quêtes, prix)
   core/            # monde (quêtes, butin, forge, niveaux), sauvegarde, rapport (?debug=1)
   combat/moteur.js # calcul d'un build et simulation du combat, sans affichage ni hasard
-  ui/              # vue (scène 3D), village, formes, matieres (motifs calculés dans le shader)
+  ui/              # vue (scène 3D), village, formes, matieres (motifs calculés dans le shader), ciel (fond, éclairage et reflets)
   lib/             # Three.js réduit et sa licence
   debug.js         # mode ?debug=1
   main.js          # interface (village, atelier, combat, bilan), clics, boucle
