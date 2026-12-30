@@ -34,7 +34,7 @@ vec3 long3(vec3 p) {
 }
 vec2 plan(vec3 p) { vec3 A = abs(gN); return A.y > max(A.x, A.z) ? p.xz : A.x > A.z ? p.zy : p.xy; }`;
 
-// Carte de rugosité : 0 miroir, 1 mat. Le reflet du ciel est calculé, sans image d'environnement.
+// Carte de rugosité : 0 miroir, 1 mat. Le reflet vient du ciel (ciel.js).
 const RUGUEUX = `
 float gBrut; // métal à nu, qui reflète dans sa propre couleur
 float rugosite(vec3 p) {
@@ -186,6 +186,16 @@ function dessiner(s) {
       '#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\nroughnessFactor = clamp(rugosite(vB), 0.08, 1.0);',
     )
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = gBrut;')
+    .replace(
+      '#include <lights_fragment_maps>',
+      `#if MATIERE == 7 || MATIERE == 9 || MATIERE == 10 || MATIERE == 12 // mates : la lumière ambiante suffit, sans lire le reflet
+  iblIrradiance += getIBLIrradiance(geometryNormal);
+  radiance += iblIrradiance / PI;
+#else
+#include <lights_fragment_maps>
+#endif`,
+    )
     .replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
@@ -197,25 +207,6 @@ function dessiner(s) {
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx);
   float d = dot(dx, r1);
   normal = normalize(abs(d) * normal - sign(d) * (hx * r1 + hy * r2)); }`,
-    )
-    .replace(
-      '#include <opaque_fragment>',
-      `{
-  vec3 vue = normalize(vViewPosition), R = inverseTransformDirection(reflect(-vue, normal), viewMatrix);
-  float flou = mix(0.06, 0.9, roughnessFactor), lisse = 1.0 - roughnessFactor;
-  vec3 ciel = mix(vec3(0.5, 0.42, 0.3), mix(vec3(0.98, 0.97, 0.9), vec3(0.42, 0.72, 0.9), smoothstep(0.05, 0.75, R.y)), smoothstep(-flou, flou, R.y));
-  float f = 0.09 + 0.91 * pow(1.0 - saturate(dot(vue, normal)), 4.0);
-  outgoingLight += ciel * f * lisse;
-  // Deux éclats larges, soleil et ciel de face, d'autant plus nets que la surface est lisse
-  float net = mix(6.0, 160.0, lisse * lisse);
-  float eclat = pow(saturate(dot(R, normalize(vec3(7.0, 13.0, 6.0)))), net) + 0.6 * pow(saturate(dot(R, normalize(vec3(-3.0, 7.0, 8.0)))), net * 0.5);
-  outgoingLight += vec3(1.0, 0.97, 0.88) * eclat * lisse * lisse * (1.0 + gBrut);
-  #if MATIERE == 13
-    outgoingLight = mix(outgoingLight, ciel, 0.2);
-  #endif
-  outgoingLight = mix(outgoingLight, ciel * diffuseColor.rgb * 1.7 + totalSpecular * 2.0 + totalEmissiveRadiance, gBrut * lisse * 0.75);
-}
-#include <opaque_fragment>`,
     );
 }
 

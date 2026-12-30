@@ -62,7 +62,7 @@ Rangs 1 à 5, battre un rang ouvre le suivant. Par rang : +10 % de dégâts, +20
 ## 8. Interface et sauvegarde
 - Chaque objet porte le motif de sa matière : lignes de tour et pores de l'argile, veines du bois, métal brossé, bronze vert-de-gris, roche fissurée, pierre taillée, tuiles, crépi, sable, herbe, eau. Une carte de relief creuse les joints, les veines et les pores ; elle ne joue que sur la lumière, les contours restent droits. Une carte de rugosité dit ce qui brille : émail, métal poli, tuiles vernies et eau reflètent le ciel ; terre cuite nue, crépi, sable et tissu restent mats. Les pièces qui informent (yeux, cœur) restent lisses. Le Fouisseur est en bois, le Fêlé et le Veilleur en roche, le Crabe en argile émaillée, comme le golem du joueur, le Colosse en bronze. Si l'appareil reste sous 25 images par seconde pendant 3 s, les motifs sont retirés.
 - Vue 3D en haut et panneaux dessous sur téléphone, deux colonnes sur ordinateur. Toucher un habitant, une attache ou une pièce adverse dans la vue 3D marche aussi.
-- Formes simples générées par le code, lumière du jour, une palette par région. Pas de son.
+- Formes simples générées par le code, une palette par région. Ciel calculé avec nuages, qui éclaire la scène et se reflète dans les matières : plein jour partout, soleil couchant au champ des cloches (région du Colosse). Pas de son.
 - Sauvegarde automatique dans le navigateur. Un combat en cours n'est pas sauvegardé.
 - Aide → « Pour tester » : tout débloquer, ou nouvelle partie.
 

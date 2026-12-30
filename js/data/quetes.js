@@ -41,6 +41,7 @@ export const REGIONS = {
     sol: 0xc9a67a,
     piste: 0xe8d9b8,
     ciel: 0xf0b98f,
+    soir: true,
   },
 };
 export const PNJ = {
